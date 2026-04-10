@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>その他係数【経営計画数値】編集</title>
+  <link rel="stylesheet" href="CSS/otherStyle.css">
+  <link rel="stylesheet" href="CSS/header.css">
+</head>
+<body>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="./icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="index.html">HOME</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>その他係数【経営計画数値】</h1>
+  <div class="note">
+    ・小数点は丸めません（入力した桁をそのまま保存）。<br>
+  </div>
+  <div class="entry-form">
+
+    <div class="section-title">
+      <span>係数・税率の入力</span>
+      <span class="badge">OTHER COEF SETTINGS</span>
+    </div>
+
+    <!-- 販売管理費計（率） -->
+    <fieldset class="section">
+      <legend>係数編集</legend>
+      <div class="form-grid">
+        <div class="field">
+          <label for="sga-rate">販売管理費計（率）</label>
+          <input id="sga-rate" type="text" class="mono" placeholder="例: 0.0191" inputmode="decimal" />
+          <div class="hint">※率（小数）をそのまま保存</div>
+        </div>
+
+        <div class="field">
+          <label for="facility-base-initial-k">設備費係数（初月のみ）（千円）</label>
+          <input id="facility-base-initial-k" type="text" class="mono" placeholder="例: 123.456" inputmode="decimal" />
+          <div class="hint">※千円/月（小数OK）</div>
+        </div>
+
+        <div class="field">
+          <label for="facility-base-regular-k">設備費係数（2ヶ月目以降）（千円）</label>
+          <input id="facility-base-regular-k" type="text" class="mono" placeholder="例: 78.9" inputmode="decimal" />
+          <div class="hint">※千円/月（小数OK）</div>
+        </div>
+      
+        <div class="field">
+          <label for="general-expense-base-k">一般費（千円/月）</label>
+          <input id="general-expense-base-k" type="text" class="mono" placeholder="例: 55.000" inputmode="decimal" />
+        <div class="hint">※千円/月（小数OK）</div>
+        </div>
+
+        <div class="field">
+          <label for="hq-rate">本社経費（率）</label>
+          <input id="hq-rate" type="text" class="mono" placeholder="例: 0.0312" inputmode="decimal" />
+          <div class="hint">※率（小数）をそのまま保存</div>
+        </div>
+
+        <div class="field">
+          <label for="property-tax-rate">公租公課（固定資産税率）</label>
+          <input id="property-tax-rate" type="text" class="mono" placeholder="例: 0.014000" inputmode="decimal" />
+          <div class="hint">※小数（例: 0.014）</div>
+        </div>
+
+        <div class="field">
+          <label for="city-planning-tax-rate">公租公課（都市計画税率）</label>
+          <input id="city-planning-tax-rate" type="text" class="mono" placeholder="例: 0.003000" inputmode="decimal" />
+          <div class="hint">※小数（例: 0.003）</div>
+        </div>
+
+      </div>
+    </fieldset>
+
+  </div>
+
+
+  <div class="section">
+    <h2>経年減点補正率（入力フォーム：rateのみ）</h2>
+    <div class="small">start / end は固定（編集不可）。rate だけ編集して保存します。</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">start（固定）</th>
+          <th style="width: 18%;">end（固定）</th>
+          <th>経年減点補正率（編集可）</th>
+        </tr>
+      </thead>
+      <tbody id="deprBody"></tbody>
+    </table>
+  </div>
+
+  <div class="row">
+    <button class="ok" id="btnSave">保存</button>
+  </div>
+
+  <div id="status"></div>
+</main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    // ===== Firebase =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6W5BFWF2F4N9PAMAPFQCZgeHzs0mQZgs",
+      authDomain: "biga-1151f.firebaseapp.com",
+      projectId: "biga-1151f",
+      storageBucket: "biga-1151f.firebasestorage.app",
+      messagingSenderId: "143231196199",
+      appId: "1:143231196199:web:e77ea690698a5e2c1f4202"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ===== UI =====
+    const statusEl = document.getElementById("status");
+    const deprBody = document.getElementById("deprBody");
+
+    const els = {
+      sgaRate: document.getElementById("sga-rate"),
+      facInitK: document.getElementById("facility-base-initial-k"),
+      facRegK: document.getElementById("facility-base-regular-k"),
+      genBaseK: document.getElementById("general-expense-base-k"),
+      hqRate: document.getElementById("hq-rate"),
+      propRate: document.getElementById("property-tax-rate"),
+      cityRate: document.getElementById("city-planning-tax-rate"),
+    };
+
+    function log(msg){ statusEl.textContent = msg; }
+
+    // ===== 固定レンジ（start/endは固定）=====
+    const FIXED_DEPR_RANGES = [
+      { start: 1,   end: 12,  rate: 0.9579 },
+      { start: 13,  end: 24,  rate: 0.9309 },
+      { start: 25,  end: 36,  rate: 0.9038 },
+      { start: 37,  end: 48,  rate: 0.8803 },
+      { start: 49,  end: 60,  rate: 0.8569 },
+      { start: 61,  end: 72,  rate: 0.8335 },
+      { start: 73,  end: 84,  rate: 0.81   },
+      { start: 85,  end: 96,  rate: 0.7866 },
+      { start: 97,  end: 108, rate: 0.7632 },
+      { start: 109, end: 120, rate: 0.7397 },
+      { start: 121, end: 132, rate: 0.7163 },
+      { start: 133, end: 144, rate: 0.6929 },
+      { start: 145, end: 156, rate: 0.6695 },
+      { start: 157, end: 168, rate: 0.646  },
+      { start: 169, end: 180, rate: 0.6225 },
+      { start: 181, end: 192, rate: 0.5992 },
+      { start: 193, end: 204, rate: 0.5757 },
+      { start: 205, end: 216, rate: 0.5523 },
+      { start: 217, end: 228, rate: 0.5288 },
+      { start: 229, end: 240, rate: 0.5054 },
+      { start: 241, end: 252, rate: 0.482  },
+      { start: 253, end: 264, rate: 0.4585 },
+      { start: 265, end: 276, rate: 0.4388 },
+      { start: 277, end: 288, rate: 0.4189 },
+      { start: 289, end: 300, rate: 0.3992 },
+      { start: 301, end: 312, rate: 0.3794 },
+      { start: 313, end: 324, rate: 0.3596 },
+      { start: 325, end: 336, rate: 0.3398 },
+      { start: 337, end: 348, rate: 0.3228 },
+      { start: 349, end: 360, rate: 0.3059 },
+      { start: 361, end: 372, rate: 0.2916 },
+      { start: 373, end: 384, rate: 0.2774 },
+      { start: 385, end: 396, rate: 0.2631 },
+      { start: 397, end: 408, rate: 0.2488 },
+      { start: 409, end: 420, rate: 0.2345 },
+      { start: 421, end: 432, rate: 0.2294 },
+      { start: 433, end: 444, rate: 0.2243 },
+      { start: 445, end: 456, rate: 0.2191 },
+      { start: 457, end: 468, rate: 0.214  },
+      { start: 469, end: 480, rate: 0.2089 },
+      { start: 481, end: 492, rate: 0.2071 },
+      { start: 493, end: 504, rate: 0.2053 },
+      { start: 505, end: 516, rate: 0.2036 },
+      { start: 517, end: 528, rate: 0.2018 },
+      { start: 529, end: 540, rate: 0.2    },
+      { start: 541, end: 552, rate: 0.2    },
+      { start: 553, end: 564, rate: 0.2    },
+      { start: 565, end: 576, rate: 0.2    },
+      { start: 577, end: 588, rate: 0.2    },
+      { start: 589, end: 600, rate: 0.2    },
+    ];
+
+    // ===== DEFAULT =====
+    const DEFAULT = {
+      sgaRate: 0.0191,
+      facilityBaseInitialK: null,
+      facilityBaseRegularK: null,
+      generalBaseK: null,
+      hqRate: 0.0312,
+      propertyTaxRate: null,
+      cityPlanningTaxRate: null,
+      depreciationCorrByRange: FIXED_DEPR_RANGES.map(r => ({ start: r.start, end: r.end, rate: r.rate })),
+    };
+
+    // ===== helpers =====
+    function parseNumStrict(s, label){
+      const n = Number(String(s).trim());
+      if (!Number.isFinite(n)) throw new Error(`数値として不正: ${label}="${s}"`);
+      return n;
+    }
+
+    function normalize(raw){
+      const out = structuredClone(DEFAULT);
+
+      if (raw && typeof raw === "object") {
+        if (raw.sgaRate !== undefined && raw.sgaRate !== null && raw.sgaRate !== "") out.sgaRate = raw.sgaRate;
+        if (raw.facilityBaseInitialK !== undefined) out.facilityBaseInitialK = raw.facilityBaseInitialK;
+        if (raw.facilityBaseRegularK !== undefined) out.facilityBaseRegularK = raw.facilityBaseRegularK;
+        if (raw.generalBaseK !== undefined) out.generalBaseK = raw.generalBaseK;
+        if (raw.hqRate !== undefined && raw.hqRate !== null && raw.hqRate !== "") out.hqRate = raw.hqRate;
+        if (raw.propertyTaxRate !== undefined) out.propertyTaxRate = raw.propertyTaxRate;
+        if (raw.cityPlanningTaxRate !== undefined) out.cityPlanningTaxRate = raw.cityPlanningTaxRate;
+
+        const deprArr = Array.isArray(raw.depreciationCorrByRange) ? raw.depreciationCorrByRange : null;
+        if (deprArr) {
+          const map = new Map();
+          deprArr.forEach(x => {
+            const key = `${Number(x.start)}-${Number(x.end)}`;
+            if (x && x.rate !== undefined) map.set(key, x.rate);
+          });
+          out.depreciationCorrByRange = FIXED_DEPR_RANGES.map(r => {
+            const key = `${r.start}-${r.end}`;
+            const v = map.has(key) ? map.get(key) : r.rate;
+            return { start: r.start, end: r.end, rate: v };
+          });
+        }
+      }
+
+      return out;
+    }
+
+    function render(state){
+      els.sgaRate.value = (state.sgaRate ?? "") === null ? "" : String(state.sgaRate);
+      els.facInitK.value = state.facilityBaseInitialK ?? "";
+      els.facRegK.value = state.facilityBaseRegularK ?? "";
+      els.genBaseK.value = state.generalBaseK ?? "";
+      els.hqRate.value = (state.hqRate ?? "") === null ? "" : String(state.hqRate);
+      els.propRate.value = state.propertyTaxRate ?? "";
+      els.cityRate.value = state.cityPlanningTaxRate ?? "";
+
+      // 経年減点
+      deprBody.innerHTML = "";
+      state.depreciationCorrByRange.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono fixed">${r.start}</td>
+          <td class="mono fixed">${r.end}</td>
+          <td><input type="text" class="mono" data-depr-idx="${idx}" value="${r.rate}"></td>
+        `;
+        deprBody.appendChild(tr);
+      });
+    }
+
+    function readFromUI(current){
+      const out = structuredClone(current);
+
+      out.sgaRate = parseNumStrict(els.sgaRate.value, "sgaRate");
+      out.hqRate  = parseNumStrict(els.hqRate.value, "hqRate");
+
+      out.facilityBaseInitialK = (String(els.facInitK.value).trim() === "") ? null : parseNumStrict(els.facInitK.value, "facilityBaseInitialK");
+      out.facilityBaseRegularK = (String(els.facRegK.value).trim() === "") ? null : parseNumStrict(els.facRegK.value, "facilityBaseRegularK");
+      out.generalBaseK         = (String(els.genBaseK.value).trim() === "") ? null : parseNumStrict(els.genBaseK.value, "generalBaseK");
+
+      out.propertyTaxRate      = (String(els.propRate.value).trim() === "") ? null : parseNumStrict(els.propRate.value, "propertyTaxRate");
+      out.cityPlanningTaxRate  = (String(els.cityRate.value).trim() === "") ? null : parseNumStrict(els.cityRate.value, "cityPlanningTaxRate");
+
+      out.depreciationCorrByRange = FIXED_DEPR_RANGES.map((fixed, idx) => {
+        const v = document.querySelector(`input[data-depr-idx="${idx}"]`)?.value;
+        const rate = parseNumStrict(v, `depreciationCorrByRange[${fixed.start}-${fixed.end}]`);
+        return { start: fixed.start, end: fixed.end, rate };
+      });
+
+      return out;
+    }
+
+    async function load(){
+      const ref = doc(db, "settings", "otherCoefSettings");
+      const snap = await getDoc(ref);
+      const raw = snap.exists() ? (snap.data() || {}) : {};
+      return normalize(raw);
+    }
+
+    async function save(data){
+      const ref = doc(db, "settings", "otherCoefSettings");
+      await setDoc(ref, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    let state;
+
+    async function reload(){
+      log("読み込み中...");
+      state = await load();
+      render(state);
+      log("読み込み完了");
+    }
+
+    document.getElementById("btnSave").addEventListener("click", async ()=>{
+      try{
+        log("保存中...");
+        const data = readFromUI(state);
+        await save(data);
+        state = data;
+        log("保存しました ✅");
+      }catch(e){
+        log("保存エラー: " + (e?.message || e));
+      }
+    });
+
+    reload().catch(e=>log("初期化エラー: " + (e?.message || e)));
+  </script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 管理者権限 -->
+<script type="module" src="./js/admin-auth-guard.js"></script>
+</body>
+</html>

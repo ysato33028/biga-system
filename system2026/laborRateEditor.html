@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>人件費係数【経営計画数値】編集</title>
+  <link rel="stylesheet" href="CSS/laborStyle.css">
+  <link rel="stylesheet" href="CSS/header.css">
+</head>
+<body>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="./icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="index.html">HOME</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+  <main>
+    <h1>人件費係数【経営計画数値】</h1>
+    <div class="note">
+      ・小数点は丸めません（入力した桁をそのまま保存）。<br>
+    </div>
+
+    <section class="section entry-form">
+      <h2>法定福利費率（legalRate）</h2>
+      <div class="grid2">
+        <div class="field">
+          <label class="small" for="legal-rate">法定福利費率（例: 1.25）</label>
+          <input id="legal-rate" type="text" class="mono" placeholder="例: 1.25" />
+          <div class="small hint">※丸めず保存。計算時はこの値を使用。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>① 時給パターン（円/時）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:25%;">キー</th>
+              <th>円/時（編集可・全桁）</th>
+            </tr>
+          </thead>
+          <tbody id="wageBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>② 日販レンジ → 人時係数</h2>
+      <div class="small">min/max は固定（編集不可）。hours（運営形態ごとの係数）のみ編集できます。</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="hoursHdr"></tr>
+          </thead>
+          <tbody id="hoursBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>③ 社員人件費テーブル（costK）</h2>
+      <div class="small">start/end は固定（編集不可）。costK のみ編集できます。</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">start（固定）</th>
+              <th style="width:20%;">end（固定）</th>
+              <th>costK（編集可）</th>
+            </tr>
+          </thead>
+          <tbody id="empBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="row">
+      <button class="ok" id="btnSave" type="button">データを保存</button>
+    </div>
+
+    <div id="status" aria-live="polite"></div>
+  </main>
+
+
+  <!-- ★ここが無いと「何も出ません」 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6W5BFWF2F4N9PAMAPFQCZgeHzs0mQZgs",
+      authDomain: "biga-1151f.firebaseapp.com",
+      projectId: "biga-1151f",
+      storageBucket: "biga-1151f.firebasestorage.app",
+      messagingSenderId: "143231196199",
+      appId: "1:143231196199:web:e77ea690698a5e2c1f4202"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const statusEl = document.getElementById("status");
+    const wageBody = document.getElementById("wageBody");
+    const hoursHdr = document.getElementById("hoursHdr");
+    const hoursBody = document.getElementById("hoursBody");
+    const empBody  = document.getElementById("empBody");
+    const legalRateInput = document.getElementById("legal-rate");
+
+    function log(msg){ statusEl.textContent = msg; }
+    function valToStr(v){ return (v===null || v===undefined) ? "" : String(v); }
+    function parseNumStrict(s, label){
+      const n = Number(String(s).trim());
+      if (!Number.isFinite(n)) throw new Error(`数値として不正: ${label}="${s}"`);
+      return n;
+    }
+
+    // ★固定の正（min/max, start/end はここだけが正）
+    const FIXED = {
+      laborHoursByDailySalesRange: [
+        { min: 300, max: 350 },
+        { min: 350, max: 400 },
+        { min: 400, max: 450 },
+        { min: 450, max: 500 },
+        { min: 500, max: 550 },
+        { min: 550, max: 600 },
+        { min: 600, max: 650 },
+        { min: 650, max: 700 },
+        { min: 700, max: 750 },
+        { min: 750, max: 800 },
+        { min: 800, max: 850 },
+        { min: 850, max: 900 },
+        { min: 900, max: 950 },
+        { min: 950, max: 1000 },
+        { min: 1000, max: null },
+      ],
+      employeeCostRanges: [
+        { start: 1, end: 12 }, { start: 13, end: 24 }, { start: 25, end: 36 }, { start: 37, end: 48 },
+        { start: 49, end: 60 }, { start: 61, end: 72 }, { start: 73, end: 84 }, { start: 85, end: 96 },
+        { start: 97, end: 108 }, { start: 109, end: 120 }, { start: 121, end: 132 }, { start: 133, end: 144 },
+        { start: 145, end: 156 }, { start: 157, end: 168 }, { start: 169, end: 180 }, { start: 181, end: 192 },
+        { start: 193, end: 204 }, { start: 205, end: 216 }, { start: 217, end: 228 }, { start: 229, end: 240 },
+        { start: 241, end: 252 }, { start: 253, end: 264 }, { start: 265, end: 276 }, { start: 277, end: 288 },
+        { start: 289, end: 300 }, { start: 301, end: 312 }, { start: 313, end: 324 }, { start: 325, end: 336 },
+        { start: 337, end: 348 }, { start: 349, end: 360 },
+      ]
+    };
+
+    // 初期デフォルト（不足時の穴埋め）
+    const DEFAULT = {
+      wagePatternsYenPerHour: { A:1335.85628434713, B:1344.58487267978, C:1289.19017324569, G:1407.35256078066, "G'":1473.39001994365, "I'":1567.69623707864 },
+      laborHoursByDailySalesRange: [
+        { hours: { "オールセルフ15":31,"オールセルフ16":33,"オールセルフ17":35,"有人15":31,"有人16":33,"有人17":35 } },
+        { hours: { "オールセルフ15":31,"オールセルフ16":33,"オールセルフ17":35,"有人15":31,"有人16":33,"有人17":35 } },
+        { hours: { "オールセルフ15":31,"オールセルフ16":33,"オールセルフ17":35,"有人15":31,"有人16":33,"有人17":35 } },
+        { hours: { "オールセルフ15":31,"オールセルフ16":33,"オールセルフ17":35,"有人15":31.3,"有人16":33,"有人17":35 } },
+        { hours: { "オールセルフ15":31.3,"オールセルフ16":33,"オールセルフ17":35,"有人15":31.9,"有人16":33.8,"有人17":35.2 } },
+        { hours: { "オールセルフ15":31.3333333333333,"オールセルフ16":34.1428571428571,"オールセルフ17":35,"有人15":32.7,"有人16":33.9,"有人17":35.6 } },
+        { hours: { "オールセルフ15":33.4285714285714,"オールセルフ16":34.1,"オールセルフ17":35.65625,"有人15":34,"有人16":34.8,"有人17":36.4 } },
+        { hours: { "オールセルフ15":33.4,"オールセルフ16":34.1,"オールセルフ17":35.7,"有人15":35.4,"有人16":35.4,"有人17":36.8 } },
+        { hours: { "オールセルフ15":33.4,"オールセルフ16":35.7,"オールセルフ17":35.7142857142857,"有人15":35.8,"有人16":36.4,"有人17":38.2 } },
+        { hours: { "オールセルフ15":35.2142857142857,"オールセルフ16":35.7,"オールセルフ17":37.2380952380952,"有人15":37.3,"有人16":37.3,"有人17":38.8 } },
+        { hours: { "オールセルフ15":35.2,"オールセルフ16":36.2446428571428,"オールセルフ17":36.2857142857143,"有人15":37.3,"有人16":39.6,"有人17":39.6 } },
+        { hours: { "オールセルフ15":35.2,"オールセルフ16":37.2,"オールセルフ17":37.2,"有人15":37.6,"有人16":39.6,"有人17":40.7 } },
+        { hours: { "オールセルフ15":35.2,"オールセルフ16":37.1607142857143,"オールセルフ17":38.8244047619048,"有人15":39.8,"有人16":40.5,"有人17":42.3 } },
+        { hours: { "オールセルフ15":38.7857142857143,"オールセルフ16":38.8,"オールセルフ17":38.8,"有人15":40.4,"有人16":40.5,"有人17":42.5 } },
+        { hours: { "オールセルフ15":38.8,"オールセルフ16":38.8,"オールセルフ17":40.8035714285714,"有人15":50.9,"有人16":50.9,"有人17":50.9 } },
+      ],
+      employeeCostRanges: Array.from({length:30}, (_,i)=>({ costK: (i===0?330:165) })),
+      defaults: { legalRate: 1.25 }
+    };
+
+    function getModes(ranges){
+      const first = ranges?.[0]?.hours || {};
+      return Object.keys(first);
+    }
+
+    function normalizeByFixed(data){
+      const out = structuredClone(DEFAULT);
+
+      // wages
+      out.wagePatternsYenPerHour = data.wagePatternsYenPerHour || structuredClone(DEFAULT.wagePatternsYenPerHour);
+
+      // hours: min/max固定で上書き
+      const modes = getModes(data.laborHoursByDailySalesRange || DEFAULT.laborHoursByDailySalesRange);
+      out.laborHoursByDailySalesRange = FIXED.laborHoursByDailySalesRange.map((fx, i) => {
+        const src = (data.laborHoursByDailySalesRange || [])[i] || (DEFAULT.laborHoursByDailySalesRange[i] || {});
+        return {
+          min: fx.min,
+          max: fx.max,
+          hours: { ...DEFAULT.laborHoursByDailySalesRange[i].hours, ...(src.hours || {}) }
+        };
+      });
+
+      // emp: start/end固定で上書き
+      out.employeeCostRanges = FIXED.employeeCostRanges.map((fx, i) => {
+        const src = (data.employeeCostRanges || [])[i] || (DEFAULT.employeeCostRanges[i] || {});
+        return { start: fx.start, end: fx.end, costK: (src.costK ?? DEFAULT.employeeCostRanges[i].costK) };
+      });
+
+      out.defaults = { legalRate: (data.defaults?.legalRate ?? DEFAULT.defaults.legalRate) };
+
+      return out;
+    }
+
+    function renderAll(data){
+      // legalRate
+      legalRateInput.value = valToStr(data.defaults?.legalRate ?? "");
+
+      // wage
+      wageBody.innerHTML = "";
+      Object.entries(data.wagePatternsYenPerHour || {}).forEach(([k,v])=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono">${k}</td>
+          <td><input type="text" class="mono" data-wage-key="${k}" value="${valToStr(v)}"></td>
+        `;
+        wageBody.appendChild(tr);
+      });
+
+      // hours
+      const ranges = data.laborHoursByDailySalesRange || [];
+      const modes = getModes(ranges);
+
+      hoursHdr.innerHTML = `
+        <th style="width:110px;">min（固定）</th>
+        <th style="width:110px;">max（固定）</th>
+        ${modes.map(m=>`<th>${m}</th>`).join("")}
+      `;
+      hoursBody.innerHTML = "";
+      ranges.forEach((r, idx)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono fixed">${valToStr(r.min)}</td>
+          <td class="mono fixed">${r.max==null ? "null" : valToStr(r.max)}</td>
+          ${modes.map(m=>{
+            const v = r.hours?.[m];
+            return `<td><input type="text" class="mono" data-hours="${idx}|${m}" value="${valToStr(v)}"></td>`;
+          }).join("")}
+        `;
+        hoursBody.appendChild(tr);
+      });
+
+      // emp
+      empBody.innerHTML = "";
+      (data.employeeCostRanges || []).forEach((r, idx)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono fixed">${valToStr(r.start)}</td>
+          <td class="mono fixed">${valToStr(r.end)}</td>
+          <td><input type="text" class="mono" data-emp-cost="${idx}" value="${valToStr(r.costK)}"></td>
+        `;
+        empBody.appendChild(tr);
+      });
+    }
+
+    function readAllFromUI(current){
+      const out = structuredClone(current);
+
+      out.defaults = out.defaults || {};
+      out.defaults.legalRate = parseNumStrict(legalRateInput.value, "legalRate");
+
+      // wages
+      const wp = {};
+      document.querySelectorAll("input[data-wage-key]").forEach(inp=>{
+        wp[inp.dataset.wageKey] = parseNumStrict(inp.value, `wagePatterns[${inp.dataset.wageKey}]`);
+      });
+      out.wagePatternsYenPerHour = wp;
+
+      // hours（min/maxは固定なので触らない）
+      const ranges = out.laborHoursByDailySalesRange || [];
+      const modes = getModes(ranges);
+      ranges.forEach((r, idx)=>{
+        r.hours = r.hours || {};
+        modes.forEach(m=>{
+          const v = document.querySelector(`input[data-hours="${idx}|${m}"]`)?.value;
+          r.hours[m] = parseNumStrict(v, `range[${idx}].hours[${m}]`);
+        });
+      });
+      out.laborHoursByDailySalesRange = ranges;
+
+      // emp（start/end固定、costKのみ）
+      const emp = out.employeeCostRanges || [];
+      emp.forEach((r, idx)=>{
+        r.costK = parseNumStrict(document.querySelector(`input[data-emp-cost="${idx}"]`)?.value, `employee[${idx}].costK`);
+      });
+      out.employeeCostRanges = emp;
+
+      return out;
+    }
+
+    async function load(){
+      const ref = doc(db, "settings", "laborCostSettings");
+      const snap = await getDoc(ref);
+      const data = snap.exists() ? (snap.data() || {}) : {};
+      return normalizeByFixed(data);
+    }
+
+    async function save(data){
+      const ref = doc(db, "settings", "laborCostSettings");
+      await setDoc(ref, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    let state;
+    async function reload(){
+      log("読み込み中...");
+      state = await load();
+      renderAll(state);
+      log("読み込み完了");
+    }
+
+    document.getElementById("btnSave").addEventListener("click", async ()=>{
+      try{
+        log("保存中...");
+        const data = readAllFromUI(state);
+        await save(data);
+        log("保存しました ✅");
+      }catch(e){
+        log("保存エラー: " + (e?.message || e));
+      }
+    });
+
+    // 起動
+    reload().catch(e=>log("初期化エラー: " + (e?.message || e)));
+  </script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 管理者権限 -->
+<script type="module" src="./js/admin-auth-guard.js"></script>
+</body>
+</html>

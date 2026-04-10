@@ -1,0 +1,18 @@
+/* ./css/construction-collapse.css */
+fieldset .fs-legend-toggle{
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+fieldset .fs-arrow{
+  font-size: 12px;
+  opacity: .75;
+}
+
+/* 折りたたみ中はlegendを少し強調（任意） */
+fieldset.is-collapsed .fs-legend-toggle{
+  opacity: .95;
+}

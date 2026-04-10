@@ -1,0 +1,85 @@
+/* =========================================
+   PL月次テーブル（横スクロールなし / ヘッダー折り返し）
+========================================= */
+
+.pl-monthly-fieldset {
+  margin-top: 8px;
+  min-width: 0;
+}
+
+/* 枠内は縦だけスクロール */
+.pl-table-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden; /* ← 横スクロール禁止 */
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* テーブルは親幅100%で固定 */
+.pl-monthly-table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;      /* ← これが重要 */
+  border-collapse: collapse;
+  font-size: 11px;          /* 列数が多いため少し小さめ */
+  color: #111827;
+}
+
+/* セル共通（折り返し有効） */
+.pl-monthly-table th,
+.pl-monthly-table td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 6px;
+  vertical-align: middle;
+  box-sizing: border-box;
+
+}
+
+/* ヘッダー固定 */
+.pl-monthly-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fafc;
+  color: #374151;
+  font-weight: 700;
+  text-align: center;
+
+  white-space: normal;       /* ← 折り返し */
+  word-break: break-word;    /* 日本語・英数字混在対策 */
+  overflow-wrap: anywhere;   /* 長い文字列も折る */
+  line-height: 1.25;
+}
+
+/* 行ホバー */
+.pl-monthly-table tbody tr:hover td {
+  background: #f8fbff;
+}
+
+/* 数値寄せ（必要列だけ） */
+.pl-monthly-table tbody td:nth-child(n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;           /* 改行しない */
+  overflow: hidden;              /* はみ出し隠す */
+  text-overflow: clip;           /* …は付けない */
+  font-size: clamp(8px, 0.78vw, 11px); /* 画面幅に応じて縮小 */
+  letter-spacing: -0.1px;        /* 少し詰める */
+  line-height: 1.15;
+}
+
+/* 年月・月は中央 */
+.pl-monthly-table th:nth-child(1),
+.pl-monthly-table th:nth-child(2),
+.pl-monthly-table td:nth-child(1),
+.pl-monthly-table td:nth-child(2) {
+  text-align: center;
+}
+
+/* 25列を収めるための列幅設計（合計100%） */
+.pl-monthly-table th:nth-child(1),  .pl-monthly-table td:nth-child(1)  { width: 5%; }   /* 年月 */
+.pl-monthly-table th:nth-child(2),  .pl-monthly-table td:nth-child(2)  { width: 3%; }   /* 月 */
+.pl-monthly-table th:nth-child(n+3):nth-child(-n+25),
+.pl-monthly-table td:nth-child(n+3):nth-child(-n+25) { width: 4%; }   /* 残り23列 = 92% */

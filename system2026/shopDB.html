@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>店舗データベースアップロード</title>
+  <link rel="stylesheet" href="CSS/shop.css">
+  <link rel="stylesheet" href="CSS/header.css">
+  <!-- SheetJS（xlsx） -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="./icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="index.html">HOME</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<body>
+  <div class="container">
+    <section class="card">
+      <div class="card-head">
+        <h1>店舗データベースアップロード</h1>
+        <p>
+          XLSXファイルを読み込み、内容をプレビュー表示します。<br>
+          必須列：<b>店ＣＤ</b> / <b>店 名</b>
+          <span class="small">（ヘッダー名で読み込み。列位置には依存しません）</span>
+        </p>
+      </div>
+
+      <div class="card-body">
+        <div class="uploader">
+          <input id="fileInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <button id="btnLoad" type="button">XLSXを読み込む</button>
+        </div>
+
+        <div class="info-row">
+          <span id="chipFile" class="chip">ファイル未選択</span>
+          <span id="chipCount" class="chip">件数: 0</span>
+          <span id="chipValidation" class="chip">検証: 未実行</span>
+        </div>
+
+        <div class="table-wrap">
+          <table id="previewTable">
+            <thead><tr><th>ここにプレビューが表示されます</th></tr></thead>
+            <tbody><tr><td>XLSXを読み込んでください</td></tr></tbody>
+          </table>
+        </div>
+
+        <div id="logBox" class="log">ログ: 待機中</div>
+
+        <div class="footer">
+          ※ 読み込み対象は先頭シートです。<br>
+          ※ 1行目をヘッダーとして扱います。<br>
+          ※ 読み込み後に確認ダイアログで保存実行します。
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Excelアップロード -->
+  <script type="module" src="./js/shop.js"></script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 管理者権限 -->
+<script type="module" src="./js/admin-auth-guard.js"></script>
+</body>
+</html>

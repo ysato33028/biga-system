@@ -1,0 +1,215 @@
+/* =========================================
+   cannibalPlTable PPT専用CSS
+   対象:
+   - #cannibalPlTable1
+   - #cannibalPlTable3
+   - #cannibalPlTable5
+   - #cannibalPlTable10
+
+   使い方:
+   html2canvas等でPPT書き出し前に
+   対象テーブルへ .ppt-capture-cannibal を付与する
+========================================= */
+
+table[id^="cannibalPlTable"]{
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fff;
+  color: #111;
+  border: 1px solid #d9d9d9;
+}
+
+table[id^="cannibalPlTable"] th,
+table[id^="cannibalPlTable"] td{
+  border: 1px solid #d9d9d9;
+  padding: 8px 10px;
+  vertical-align: middle;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #111;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+/* =========================
+   基本表示
+========================= */
+
+/* タイトル行 */
+table[id^="cannibalPlTable"] thead tr:first-child th{
+  background: #ffffff;
+  text-align: center;
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.1;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* 左上の空セル */
+table[id^="cannibalPlTable"] thead tr:first-child th:first-child{
+  width: 21%;
+}
+
+/* 2段目見出し */
+table[id^="cannibalPlTable"] thead tr:nth-child(2) th{
+  background: #FFFFCC;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.15;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* 左列 */
+table[id^="cannibalPlTable"] tbody th{
+  background: #FFF2CC;
+  text-align: left;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* section行 */
+table[id^="cannibalPlTable"] tbody th.section{
+  background: #FFE699;
+  text-align: center;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.15;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* 数値セル */
+table[id^="cannibalPlTable"] tbody td{
+  text-align: right;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* mono指定 */
+table[id^="cannibalPlTable"] td.mono{
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* 最終行（営業利益）を少し強調 */
+table[id^="cannibalPlTable"] tbody tr:last-child th,
+table[id^="cannibalPlTable"] tbody tr:last-child td{
+  font-weight: 900;
+}
+
+/* 1列目をやや広めに */
+table[id^="cannibalPlTable"] thead tr:nth-child(2) th:first-child,
+table[id^="cannibalPlTable"] tbody th{
+  width: 21%;
+}
+
+/* データ7列 */
+table[id^="cannibalPlTable"] thead tr:nth-child(2) th:not(:first-child){
+  width: calc(79% / 7);
+}
+
+/* =========================
+   PPTキャプチャ専用
+   .ppt-capture-cannibal を付けたときだけ発火
+========================= */
+
+table[id^="cannibalPlTable"].ppt-capture-cannibal{
+  width: 100%;
+  box-shadow: none;
+}
+
+table[id^="cannibalPlTable"].ppt-capture-cannibal th,
+table[id^="cannibalPlTable"].ppt-capture-cannibal td{
+  padding: 3px 4px;
+  border-color: #cfd6df;
+}
+
+/* タイトル行 */
+table[id^="cannibalPlTable"].ppt-capture-cannibal thead tr:first-child th{
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 0.95;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* 列見出し */
+table[id^="cannibalPlTable"].ppt-capture-cannibal thead tr:nth-child(2) th{
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 0.95;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* 左ラベル */
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody th{
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 0.98;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* section行 */
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody th.section{
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 0.95;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+/* 数値セル */
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody td{
+  font-size: 22px;
+  line-height: 0.98;
+}
+
+/* mono */
+table[id^="cannibalPlTable"].ppt-capture-cannibal td.mono{
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 0.98;
+}
+
+/* 平均日販行を大きめ */
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody tr:first-child th,
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody tr:first-child td{
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+/* 最終行（営業利益）をさらに強調 */
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody tr:last-child th,
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody tr:last-child td{
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 0.95;
+  border-top: 2px solid #999;
+}
+
+/* コンパクト化してPPTに収めやすくする */
+table[id^="cannibalPlTable"].ppt-capture-cannibal thead tr:first-child th:first-child{
+  width: 21%;
+}
+
+table[id^="cannibalPlTable"].ppt-capture-cannibal thead tr:nth-child(2) th:first-child,
+table[id^="cannibalPlTable"].ppt-capture-cannibal tbody th{
+  width: 21%;
+}
+
+table[id^="cannibalPlTable"].ppt-capture-cannibal thead tr:nth-child(2) th:not(:first-child){
+  width: calc(79% / 7);
+}

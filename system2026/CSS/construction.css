@@ -1,0 +1,89 @@
+/* 工事費マスタ：カードレイアウト */
+.construction-master-card{
+  margin-top: 8px;
+}
+
+.cm-card-grid{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* 1行3列 */
+  gap: 12px;
+
+  /* 追加 */
+  max-height: 70vh;          /* 好みで 500px など固定値でもOK */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;        /* スクロールバー分の余白 */
+}
+
+.cm-item-card{
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+
+/* 任意: スクロールバー見た目（WebKit系） */
+.construction-master-card .cm-card-grid::-webkit-scrollbar{
+  width: 10px;
+}
+.construction-master-card .cm-card-grid::-webkit-scrollbar-thumb{
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+.construction-master-card .cm-card-grid::-webkit-scrollbar-track{
+  background: #f1f5f9;
+}
+
+.cm-cat{
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  padding: 4px 10px;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.cm-label{
+  display: block;
+  font-size: 12px;
+  color: #374151;
+  margin: 8px 0 4px;
+}
+
+.cm-input{
+  width: 100%;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.cm-input:focus{
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+
+.cm-input.amt{
+  text-align: right;
+}
+
+/* 必須項目（黄色） */
+.cm-input.req{
+  background: #fff9c4;
+  border-color: #e8d56b;
+}
+
+/* レスポンシブ */
+@media (max-width: 1100px){
+  .cm-card-grid{
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

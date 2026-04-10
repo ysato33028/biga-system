@@ -1,0 +1,2314 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>投資回収フォーム</title>
+  <link rel="stylesheet" href="CSS/styles.css">
+  <link rel="stylesheet" href="CSS/btn.css">
+  <link rel="stylesheet" href="CSS/construction.css">
+  <link rel="stylesheet" href="CSS/constructionTotal.css">
+  <link rel="stylesheet" href="CSS/cannibal.css">
+  <link rel="stylesheet" href="CSS/cannibalBtn.css">
+  <link rel="stylesheet" href="CSS/plMonthlyTable.css">
+  <link rel="stylesheet" href="CSS/backToTop.css">
+  <link rel="stylesheet" href="CSS/header.css">
+  <link rel="stylesheet" href="CSS/spot-search-tags.css">
+  <link rel="stylesheet" href="CSS/spot-list-tags.css">
+  <link rel="stylesheet" href="CSS/daily10y-canva.css">
+  <link rel="stylesheet" href="CSS/construction-collapse.css">
+  <link rel="stylesheet" href="CSS/pdf.css">
+  <link rel="stylesheet" href="CSS/cannibalPlTable-ppt.css">
+  <!-- SheetJS（xlsx） -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2"
+           href=""
+           onclick="return window.scrollToSpotSearch?.(event);">
+          物件検索
+        </a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main>
+  <!-- Excelアップロード -->
+  <fieldset>
+    <legend>Excel取り込み</legend>
+    <input id="excelFile" type="file" accept=".xlsx,.xls" />
+    <div id="excelImportStatus" style="margin-top:6px;font-size:12px;color:#555;"></div>
+  </fieldset>
+
+  <!-- 物件基本情報 -->
+  <fieldset>
+    <legend>物件基本情報</legend>
+
+    <div class="spot-panel">
+      <div class="spot-head">
+        <div class="spot-title">物件マスタ</div>
+        <span class="spot-chip">READ ONLY / Excel連携</span>
+      </div>
+
+      <!-- JSがここにDOMを構築・移設 -->
+      <div id="spotFieldContainer" class="spot-grid"></div>
+    </div>
+  </fieldset>
+
+  <!-- 入力（上） -->
+  <div class="entry-form">
+  <div class="section-title">
+    <span class="badge">入力フォーム</span>
+  </div>
+
+  <!-- 入力 -->
+  <fieldset>
+    <legend>入力条件</legend>
+
+    <div class="form-grid">
+
+      <!-- 1行目：売上予測入力 -->
+      <div class="field">
+        <label for="testSales_y1">1年目 売上予測</label>
+        <input id="testSales_y1" type="number" step="0.001" value="">
+      </div>
+
+      <div class="field">
+        <label for="testSales_y2">2年目 売上予測</label>
+        <input id="testSales_y2" type="number" step="0.001" value="">
+      </div>
+
+      <!-- 既存の3年目 -->
+      <div class="field">
+        <label for="testSales">3年目 売上予測</label>
+        <input id="testSales" type="number" step="0.001" value="">
+      </div>
+
+      <div class="field">
+        <label for="testSales_y4">4年目 売上予測</label>
+        <input id="testSales_y4" type="number" step="0.001" value="">
+      </div>
+
+      <!-- 付加価値（入力） -->
+      <div class="field">
+        <label for="addedValue">付加価値</label>
+        <input id="addedValue" type="number" step="0.001" value="0">
+      </div>
+
+    <!-- 2行目：売上予測＋付加価値（自動計算） -->
+      <div class="field">
+        <label for="salesPlusAdded_y1">1年目 売上予測合計</label>
+        <input id="salesPlusAdded_y1" type="number" step="0.001" value="" readonly>
+      </div>
+
+      <div class="field">
+        <label for="salesPlusAdded_y2">2年目 売上予測合計</label>
+        <input id="salesPlusAdded_y2" type="number" step="0.001" value="" readonly>
+      </div>
+
+      <div class="field">
+        <label for="salesPlusAdded_y3">3年目 売上予測合計</label>
+        <input id="salesPlusAdded_y3" type="number" step="0.001" value="" readonly>
+      </div>
+
+      <div class="field">
+        <label for="salesPlusAdded_y4">4年目 売上予測合計</label>
+        <input id="salesPlusAdded_y4" type="number" step="0.001" value="" readonly>
+      </div>
+
+      <div class="field">
+        
+      </div>
+
+    <div class="field">
+      <label for="testCustomers">客数予測</label>
+      <input id="testCustomers" type="number" step="1" value="">
+    </div>
+
+    <div class="field">
+      <label for="area-type">PL種別</label>
+      <select id="area-type">
+        <option value="" selected disabled>選んでください</option>
+        <option value="existing">通常計画</option>
+        <option value="new">60か月回収シミュレーション</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="operation-mode">運営形態</label>
+      <select id="operation-mode">
+        <option value="" selected disabled>選んでください</option>
+        <option value="オールセルフ15">オールセルフ15</option>
+        <option value="オールセルフ16">オールセルフ16</option>
+        <option value="オールセルフ17">オールセルフ17</option>
+        <option value="有人15">有人15</option>
+        <option value="有人16">有人16</option>
+        <option value="有人17">有人17</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="logistics-cost">別途物流費（千円/月）</label>
+      <input id="logistics-cost" type="number" step="1" value="" placeholder="例: 120">
+    </div>
+
+    <div class="field">
+      <label for="parking-signage-monthly-yen">駐車場・看板料等（円/月）</label>
+      <input id="parking-signage-monthly-yen" type="number" step="1" value="">
+    </div>
+
+    <div class="field">
+      <label for="no-cancel-years">不解約期間（年）</label>
+      <input id="no-cancel-years" type="number" step="1" value="" min="0">
+    </div>
+
+    <div class="field">
+      <label for="withdraw-risk-years">撤退リスク（開店何年後か）</label>
+      <input id="withdraw-risk-years" type="number" step="1" value="" min="0">
+    </div>
+
+    <div class="field">
+      <label for="renewal-fee-yen">更新料（千円）</label>
+      <input id="renewal-fee-yen" type="number" step="1" value="">
+    </div>
+
+    <div class="field">
+      <label for="renewal-fee-count">更新料（ヶ月）</label>
+      <input id="renewal-fee-count" type="number" step="1" value="">
+    </div>
+
+    <div class="field">
+      <label for="landlord-tax-type">貸主税区分</label>
+      <select id="landlord-tax-type">
+        <option value="" selected disabled>選んでください</option>
+        <option value="課税">課税</option>
+        <option value="免税">免税</option>
+        <option value="非課税(地代)">非課税(地代)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="rent-start-date">賃料発生日 (yyyy/MM/dd)</label>
+      <input id="rent-start-date" type="text" value="" placeholder="例: 2026/11/01">
+    </div>
+
+    <div class="field">
+      <label for="building-cost-k">（借地）建築費概算（千円）</label>
+      <input id="building-cost-k" type="number" step="0.001" value="">
+    </div>
+
+    <div class="field">
+      <label for="freezer-sheets">冷凍枚数（枚）</label>
+      <select id="freezer-sheets">
+        <option value="" selected disabled>選んでください</option>
+        <option value="9">9枚</option>
+        <option value="15">15枚</option>
+        <option value="18">18枚</option>
+        <option value="24">24枚+冷凍プレハブ</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="handover-condition">明渡し状態</label>
+      <select id="handover-condition">
+        <option value="">選択してください</option>
+        <option value="スケルトン">スケルトン</option>
+        <option value="動産撤去">動産撤去</option>
+        <option value="事務所・その他">事務所・その他</option>
+      </select>
+    </div>
+
+    <!-- PDF -->
+    <div class="sub-card span-3">
+      <p class="sub-card-title">PDF必須項目</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="pdf_propertyName">物件名</label>
+          <input id="pdf_propertyName" type="text" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_staffName">担当者</label>
+          <input id="pdf_staffName" type="text" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_areaOverview">物件地周辺の概要</label>
+          <input id="pdf_areaOverview" type="text" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_tradeAreaIntent">狙い：商圏世帯と生活者の特徴</label>
+          <input id="pdf_tradeAreaIntent" type="text" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_households3min">3分世帯数</label>
+          <input id="pdf_households3min" type="number" step="1" value="">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="pdf_population3min">3分人口総数</label>
+          <input id="pdf_population3min" type="number" step="1" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_openTime">開店時刻</label>
+          <select id="pdf_openTime">
+            <option value="" selected disabled>選んでください</option>
+            <option value="07:00:00">07:00:00</option>
+            <option value="08:00:00">08:00:00</option>
+            <option value="09:00:00">09:00:00</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pdf_closeTime">閉店時刻</label>
+          <select id="pdf_closeTime">
+            <option value="" selected disabled>選んでください</option>
+            <option value="22:00:00">22:00:00</option>
+            <option value="23:00:00">23:00:00</option>
+            <option value="24:00:00">24:00:00</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pdf_locationFeature">立地特性</label>
+          <input id="pdf_locationFeature" type="text" value="">
+        </div>
+
+        <div class="field">
+          <label for="pdf_earlyCancelMonths">中途解約（か月前）</label>
+          <input id="pdf_earlyCancelMonths" type="number" step="1" value="">
+        </div>
+      </div>
+    </div>
+
+    <!-- 建設協力金 -->
+    <div class="sub-card span-3">
+      <p class="sub-card-title">建設協力金</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="construction-assistance-k">建設協力金（千円）</label>
+          <input id="construction-assistance-k" type="number" step="0.001" value="">
+        </div>
+        <div class="field">
+          <label for="construction-assistance-months">建設協力金回収期間（支払回数）</label>
+          <input id="construction-assistance-months" type="number" step="1" value="">
+        </div>
+        <div class="field">
+          <label for="construction-assistance-amort-k">建設協力金償却金額（千円）</label>
+          <input id="construction-assistance-amort-k" type="number" step="0.001" value="">
+        </div>
+      </div>
+    </div>
+
+    <!-- 初期費用 -->
+    <div class="sub-card span-3">
+      <p class="sub-card-title">初期費用（千円）</p>
+
+      <div class="mini-grid" style="margin-bottom:8px;">
+        <div class="field"><label>項目</label></div>
+        <div class="field"><label>金額（千円）</label></div>
+        <div class="field"><label>支払月数</label></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="field"><label for="init-deposit-k">敷金</label></div>
+        <div class="field"><input id="init-deposit-k" type="number" step="0.001" value=""></div>
+        <div class="field"><input id="init-deposit-months" type="number" step="1" min="1" value=""></div>
+
+        <div class="field"><label for="init-keymoney-k">礼金</label></div>
+        <div class="field"><input id="init-keymoney-k" type="number" step="0.001" value=""></div>
+        <div class="field"><input id="init-keymoney-months" type="number" step="1" min="1" value=""></div>
+
+        <div class="field"><label for="init-brokerage-k">仲介手数料</label></div>
+        <div class="field"><input id="init-brokerage-k" type="number" step="0.001" value=""></div>
+        <div class="field"><input id="init-brokerage-months" type="number" step="1" min="1" value=""></div>
+
+        <div class="field"><label for="init-consult-k">コンサル費用</label></div>
+        <div class="field"><input id="init-consult-k" type="number" step="0.001" value=""></div>
+        <div class="field"><input id="init-consult-months" type="number" step="1" min="1" value=""></div>
+      </div>
+
+      <div class="hint">支払月数: 1=初月一括、2以上=按分</div>
+    </div>
+
+    <!-- レジ台数 -->
+    <div class="sub-card span-3">
+      <p class="sub-card-title">レジ台数</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="serviceCounter">サービスカウンター</label>
+          <input id="serviceCounter" type="number" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="cashSelf">現金セルフ</label>
+          <input id="cashSelf" type="number" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="cashless">キャッシュレス</label>
+          <input id="cashless" type="number" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="kioskSelf">KIOSK型セルフ</label>
+          <input id="kioskSelf" type="number" step="1" value="0">
+        </div>
+        <div class="field">
+          <label for="registerTotal">レジ台数合計</label>
+          <input id="registerTotal" type="number" step="1" value="" style="background: #f3f4f6;" disabled>
+        </div>
+      </div>
+    </div>
+　</div>
+  </fieldset>
+
+  <!-- 操作ボタン -->
+  <div class="btn-row">
+    <button id="btnSave" type="button">保存</button>
+  </div>
+
+  <!-- 工事費マスタ -->
+  <fieldset>
+    <legend>工事費マスタ入力</legend>
+
+  <!-- 工事費用 -->
+  <div class="sub-card span-3 construction-summary">
+    <p class="sub-card-title">工事費用（千円）</p>
+
+    <div class="construction-row">
+      <div class="field">
+        <label for="construction-total-10y">工事合計（10年償却）</label>
+        <input id="construction-total-10y" type="number" step="any" value="" disabled>
+      </div>
+      <button id="btnConstructionCalc" type="button">工事費用更新</button>
+    </div>
+  </div>
+
+  <!-- 工事費マスタ（カード表示 / 1行3列） -->
+  <div class="sub-card span-3 construction-master-card">
+    <div class="cm-card-grid">
+      <!-- 1 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②排水・タイル、電気設備</div>
+        <label class="cm-label">タイプ</label>
+          <!-- 編集不可にするため disabled を付与 -->
+          <select id="typeDisplay" class="cm-input" disabled></select>
+        <label class="cm-label">金額（千円）</label>
+        <input id="typeAmountDisplay" type="number" class="cm-input amt" step="any" value="0" disabled>
+      </div>
+
+      <!-- 2 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②引き渡し状態</div>
+        <label class="cm-label">引き渡し状態</label>
+          <select id="deliveryStatusDisplay" class="cm-input"></select>
+        <label class="cm-label">金額（千円）</label>
+        <input id="deliveryAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+
+      <!-- 3 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">先行解体</label>
+        <input id="advancedDemolitionLabelInput" type="text" class="cm-input req" placeholder="">
+        <label class="cm-label">金額（千円）</label>
+        <input id="advancedDemolitionAmountDisplay" type="number" class="cm-input amt" value="0">
+      </div>
+
+      <!-- 4 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">B工事</label>
+        <input type="text" class="cm-input req" placeholder="">
+        <label class="cm-label">金額（千円）</label>
+        <input type="number" class="cm-input amt" value="0">
+      </div>
+
+      <!-- 5 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">全館自火報 等</label>
+        <input type="text" class="cm-input req" placeholder="">
+        <label class="cm-label">金額（千円）</label>
+        <input type="number" class="cm-input amt" value="0">
+      </div>
+
+      <!-- 6 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">段差解消、舗装</label>
+        <input type="text" class="cm-input req" placeholder="">
+        <label class="cm-label">金額（千円）</label>
+        <input type="number" class="cm-input amt" value="0">
+      </div>
+
+      <!-- 7 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">電柱移設、その他</label>
+        <input type="text" class="cm-input req" placeholder="">
+        <label class="cm-label">金額（千円）</label>
+        <input type="number" class="cm-input amt" value="0">
+      </div>
+
+      <!-- 8 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">標準外</div>
+        <label class="cm-label">アスベスト対応</label>
+        <select id="asbestosStatusDisplay" class="cm-input req"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="asbestosAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 9 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑰</div>
+        <label class="cm-label">用途の問題</label>
+        <select id="usageIssueDisplay" class="cm-input req"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="usageIssueAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 10 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②外構</div>
+        <label class="cm-label">駐車場</label>
+        <!-- 編集不可にするため disabled を付与 -->
+          <select id="parkingStatus" class="cm-input" disabled></select>
+        <label class="cm-label">金額（千円）</label>
+        <input id="parkingAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 11 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">冷凍枚数</label>
+        <!-- 編集不可にするため disabled を付与 -->
+          <select id="freezerSheetsDisplay" class="cm-input" disabled></select>
+        <label class="cm-label">金額（千円）</label>
+        <input id="freezerAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 12 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②仮設</div>
+        <label class="cm-label">敷地状況</label>
+        <select id="siteConditionDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="siteConditionAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 13 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②サッシ工事</div>
+        <label class="cm-label">出入口・フロントサッシ</label>
+        <select id="entranceSashDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="entranceSashAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 14 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②解体</div>
+        <label class="cm-label">サッシ解体</label>
+        <select id="sashDemolitionDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="sashDemolitionAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 15 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②土間工事</div>
+        <label class="cm-label">床下がり</label>
+        <select id="floorDropDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="floorDropAmountDisplay" type="number" class="cm-input amt" value="0" step="any" disabled>
+      </div>
+
+      <!-- 16 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②防水</div>
+        <label class="cm-label">防水</label>
+        <select id="waterproofDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="waterproofAmountDisplay" type="number" class="cm-input amt" value="0" step="any" disabled>
+      </div>
+
+      <!-- 17 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②内装</div>
+        <label class="cm-label">天井</label>
+        <select id="ceilingDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="ceilingAmountDisplay" type="number" class="cm-input amt" value="0" step="any" disabled>
+      </div>
+
+      <!-- 18 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②内装</div>
+        <label class="cm-label">壁</label>
+        <select id="wallDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="wallAmountDisplay" type="number" class="cm-input amt" value="0" step="any" disabled>
+      </div>
+
+      <!-- 19 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②内装</div>
+        <label class="cm-label">間仕切り工事</label>
+        <select id="partitionDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="partitionAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 20 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②解体・左官</div>
+        <label class="cm-label">犬走り</label>
+        <select id="inuHashiriDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="inuHashiriAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 21 : 左官専用 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②左官・冷設・空調</div>
+        <label class="cm-label" for="outdoorUnitPlacePlasterDisplay">室外機置場</label>
+        <select id="outdoorUnitPlacePlasterDisplay" class="cm-input"></select>
+
+        <label class="cm-label" for="outdoorUnitPlacePlasterAmountDisplay">金額（千円）</label>
+        <input
+          id="outdoorUnitPlacePlasterAmountDisplay"
+          type="number"
+          class="cm-input amt"
+          value="0"
+          disabled
+        >
+      </div>
+
+      <!-- 22 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">②標準外・空調</div>
+        <label class="cm-label">休憩室</label>
+        <select id="breakRoomDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="breakRoomAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 23 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑥什器</div>
+        <label class="cm-label">ゴンドラ</label>
+        <select id="gondolaDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="gondolaAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 24 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">農産</label>
+        <select id="nousanDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="nousanAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 25 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">畜産</label>
+        <select id="chikusanDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="chikusanAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 26 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">デリカ</label>
+        <select id="delicaDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="delicaAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 27 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">ウォークイン</label>
+        <select id="walkinDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="walkinAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 28 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③冷設</div>
+        <label class="cm-label">機械室</label>
+        <select id="machineRoomDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="machineRoomAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 29 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">③室外機</div>
+        <label class="cm-label">室外機置場</label>
+        <select id="outdoorUnitPlaceDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="outdoorUnitPlaceAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 30 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">④空調</div>
+        <label class="cm-label">区画形状</label>
+        <select id="airconShapeDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="airconShapeAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 31 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">サイン出入口の数</label>
+        <select id="signEntranceCountDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="signEntranceCountAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+       <!-- 32 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">テント</label>
+        <select id="tentDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="tentAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 33 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">サイン下地</label>
+        <select id="signBaseDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="signBaseAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 34 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">イオンチャンネル</label>
+        <select id="aeonChannelDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="aeonChannelAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 35 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">グラフィック</label>
+        <select id="graphicDisplay" class="cm-input"></select>
+
+        <label class="cm-label">金額（千円）</label>
+        <input id="graphicAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+
+      <!-- 36 -->
+      <div class="cm-item-card">
+        <div class="cm-cat">⑤看板工事</div>
+        <label class="cm-label">明渡し状態</label>
+        <!-- 編集不可にするため disabled を付与 -->
+          <select id="handoverConditionDisplay" class="cm-input" disabled></select>
+        <label class="cm-label">金額（千円）</label>
+        <input id="handoverAmountDisplay" type="number" class="cm-input amt" value="0" disabled>
+      </div>
+    </div>
+  </div>
+  </fieldset>
+
+  <!-- 工事項目（READ ONLY / Excel連携） -->
+  <fieldset>
+    <legend>工事項目</legend>
+
+    <div class="spot-panel">
+      <div class="spot-head">
+        <div class="spot-title">工事合計</div>
+        <span class="spot-chip">READ ONLY / 工事費マスタ入力連携</span>
+      </div>
+
+      <div class="constructionTotal-row">
+        <div class="field">
+          <label for="construction-total">投資金額</label>
+          <input id="construction-total" type="number" step="any" value="" disabled>
+        </div>
+      </div>
+
+      <!-- JSがここにDOMを構築 -->
+      <div id="constructionFieldContainer" class="spot-grid"></div>
+    </div>
+  </fieldset>
+
+  <div class="total-row">
+    <button id="btnCalc" type="button">損益計算書計算</button>
+  </div>
+
+  <!-- 結果（下） -->
+  <fieldset>
+    <legend>損益計算書</legend>
+
+    <!-- 10年 日販（Excel式） -->
+    <table id="daily10yTable">
+      <thead>
+        <tr id="plHdrTopRow">
+          <!-- エリア -->
+          <th class="monoheaderSB" colspan="3" id="plHdrAreaType"></th>
+
+          <!-- 3年目日販 -->
+          <th class="monoheaderB" colspan="10" id="plHdrTestSales"></th>
+
+          <!-- 契約年数 -->
+          <th class="monoheaderSB" colspan="2" id="plHdrYearsToCalc"></th>
+        </tr>
+        <tr>
+          <th colspan="3" rowspan="2">（単位：千円）</th>
+
+          <th colspan="2" id="hdr_year_y1">1年目</th>
+          <th colspan="2" id="hdr_year_y2">2年目</th>
+          <th colspan="2" id="hdr_year_y3">3年目</th>
+          <th colspan="2" id="hdr_year_y4">4年目</th>
+          <th colspan="2" id="hdr_year_y5plus">5年目以降</th>
+          <th colspan="2" id="hdr_year_total">10年間合計</th>
+        </tr>
+
+        <tr>
+          <th colspan="2" id="hdr_period_y1"> </th>
+          <th colspan="2" id="hdr_period_y2"> </th>
+          <th colspan="2" id="hdr_period_y3"> </th>
+          <th colspan="2" id="hdr_period_y4"> </th>
+          <th colspan="2" id="hdr_period_y5plus"> </th>
+          <th colspan="2" id="hdr_period_total"> </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th rowspan="2">日販</th>
+          <th colspan="2">日販</th>
+          <td class="monoB" id="daily10y_y1" colspan="2">0.0</td>
+          <td class="monoB" id="daily10y_y2" colspan="2">0.0</td>
+          <td class="monoB" id="daily10y_y3" colspan="2">0.0</td>
+          <td class="monoB" id="daily10y_y4" colspan="2">0.0</td>
+          <td class="monoB" id="daily10y_y5plus" colspan="2">0.0</td>
+          <td class="monoB" id="daily10y_total" colspan="2">0.0</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">損益分岐点</th>
+          <td class="monoB" id="breakEvenPoint10y_y1" colspan="2">0.0</td>
+          <td class="monoB" id="breakEvenPoint10y_y2" colspan="2">0.0</td>
+          <td class="monoB" id="breakEvenPoint10y_y3" colspan="2">0.0</td>
+          <td class="monoB" id="breakEvenPoint10y_y4" colspan="2">0.0</td>
+          <td class="monoB" id="breakEvenPoint10y_y5plus" colspan="2">0.0</td>
+          <td class="monoB" id="breakEvenPoint10y_total" colspan="2">0.0</td>
+        </tr>
+
+        <tr>
+          <th rowspan="16">単月PL</th>
+          <th colspan="2">売上高</th>
+          <td class="mono" id="sales10y_y1">0.0</td>
+          <td class="mono" id="sales10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="sales10y_y2">0.0</td>
+          <td class="mono" id="sales10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="sales10y_y3">0.0</td>
+          <td class="mono" id="sales10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="sales10y_y4">0.0</td>
+          <td class="mono" id="sales10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="sales10y_y5plus">0.0</td>
+          <td class="mono" id="sales10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="sales10y_total">0.0</td>
+          <td class="mono" id="sales10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">営業総利益</th>
+          <td class="mono" id="gp10y_y1">0</td>
+          <td class="mono" id="gp10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="gp10y_y2">0</td>
+          <td class="mono" id="gp10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="gp10y_y3">0</td>
+          <td class="mono" id="gp10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="gp10y_y4">0</td>
+          <td class="mono" id="gp10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="gp10y_y5plus">0</td>
+          <td class="mono" id="gp10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="gp10y_total">0</td>
+          <td class="mono" id="gp10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">人件費</th>
+          <td class="mono" id="labor10y_y1">0</td>
+          <td class="mono" id="labor10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="labor10y_y2">0</td>
+          <td class="mono" id="labor10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="labor10y_y3">0</td>
+          <td class="mono" id="labor10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="labor10y_y4">0</td>
+          <td class="mono" id="labor10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="labor10y_y5plus">0</td>
+          <td class="mono" id="labor10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="labor10y_total">0</td>
+          <td class="mono" id="labor10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th> </th>
+          <th>別途物流費</th>
+          <td class="mono" id="logi10y_y1">0</td>
+          <td class="mono" id="logi10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="logi10y_y2">0</td>
+          <td class="mono" id="logi10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="logi10y_y3">0</td>
+          <td class="mono" id="logi10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="logi10y_y4">0</td>
+          <td class="mono" id="logi10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="logi10y_y5plus">0</td>
+          <td class="mono" id="logi10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="logi10y_total">0</td>
+          <td class="mono" id="logi10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">販売管理費計</th>
+          <td class="mono" id="sga10y_y1">0</td>
+          <td class="mono" id="sga10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="sga10y_y2">0</td>
+          <td class="mono" id="sga10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="sga10y_y3">0</td>
+          <td class="mono" id="sga10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="sga10y_y4">0</td>
+          <td class="mono" id="sga10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="sga10y_y5plus">0</td>
+          <td class="mono" id="sga10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="sga10y_total">0</td>
+          <td class="mono" id="sga10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th rowspan="4"> </th>
+          <th>建物償却費</th>
+          <td class="mono" id="blddepr20y_y1">0</td>
+          <td class="mono" id="blddepr20y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="blddepr20y_y2">0</td>
+          <td class="mono" id="blddepr20y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="blddepr20y_y3">0</td>
+          <td class="mono" id="blddepr20y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="blddepr20y_y4">0</td>
+          <td class="mono" id="blddepr20y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="blddepr20y_y5plus">0</td>
+          <td class="mono" id="blddepr20y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="blddepr20y_total">0</td>
+          <td class="mono" id="blddepr20y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th>減価償却費（10年償却分）</th>
+          <td class="mono" id="depr10y_y1">0</td>
+          <td class="mono" id="depr10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="depr10y_y2">0</td>
+          <td class="mono" id="depr10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="depr10y_y3">0</td>
+          <td class="mono" id="depr10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="depr10y_y4">0</td>
+          <td class="mono" id="depr10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="depr10y_y5plus">0</td>
+          <td class="mono" id="depr10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="depr10y_total">0</td>
+          <td class="mono" id="depr10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th>水道光熱費</th>
+          <td class="mono" id="utility10y_y1">0</td>
+          <td class="mono" id="utility10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="utility10y_y2">0</td>
+          <td class="mono" id="utility10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="utility10y_y3">0</td>
+          <td class="mono" id="utility10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="utility10y_y4">0</td>
+          <td class="mono" id="utility10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="utility10y_y5plus">0</td>
+          <td class="mono" id="utility10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="utility10y_total">0</td>
+          <td class="mono" id="utility10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th>地代家賃</th>
+          <td class="mono" id="rent10y_y1">0</td>
+          <td class="mono" id="rent10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="rent10y_y2">0</td>
+          <td class="mono" id="rent10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="rent10y_y3">0</td>
+          <td class="mono" id="rent10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="rent10y_y4">0</td>
+          <td class="mono" id="rent10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="rent10y_y5plus">0</td>
+          <td class="mono" id="rent10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="rent10y_total">0</td>
+          <td class="mono" id="rent10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">設備費計(開店時備品費含む)</th>
+          <td class="mono" id="facility10y_y1">0</td>
+          <td class="mono" id="facility10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="facility10y_y2">0</td>
+          <td class="mono" id="facility10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="facility10y_y3">0</td>
+          <td class="mono" id="facility10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="facility10y_y4">0</td>
+          <td class="mono" id="facility10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="facility10y_y5plus">0</td>
+          <td class="mono" id="facility10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="facility10y_total">0</td>
+          <td class="mono" id="facility10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th> </th>
+          <th>公租公課（固定資産+都市計画税）</th>
+          <td class="mono" id="publicdues10y_y1">0</td>
+          <td class="mono" id="publicdues10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="publicdues10y_y2">0</td>
+          <td class="mono" id="publicdues10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="publicdues10y_y3">0</td>
+          <td class="mono" id="publicdues10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="publicdues10y_y4">0</td>
+          <td class="mono" id="publicdues10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="publicdues10y_y5plus">0</td>
+          <td class="mono" id="publicdues10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="publicdues10y_total">0</td>
+          <td class="mono" id="publicdues10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">一般費計</th>
+          <td class="mono" id="general10y_y1">0</td>
+          <td class="mono" id="general10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="general10y_y2">0</td>
+          <td class="mono" id="general10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="general10y_y3">0</td>
+          <td class="mono" id="general10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="general10y_y4">0</td>
+          <td class="mono" id="general10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="general10y_y5plus">0</td>
+          <td class="mono" id="general10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="general10y_total">0</td>
+          <td class="mono" id="general10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">販売一般管理費計</th>
+          <td class="mono" id="sgatotal10y_y1">0</td>
+          <td class="mono" id="sgatotal10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="sgatotal10y_y2">0</td>
+          <td class="mono" id="sgatotal10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="sgatotal10y_y3">0</td>
+          <td class="mono" id="sgatotal10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="sgatotal10y_y4">0</td>
+          <td class="mono" id="sgatotal10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="sgatotal10y_y5plus">0</td>
+          <td class="mono" id="sgatotal10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="sgatotal10y_total">0</td>
+          <td class="mono" id="sgatotal10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">店舗営業利益</th>
+          <td class="mono" id="storeop10y_y1">0</td>
+          <td class="mono" id="storeop10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="storeop10y_y2">0</td>
+          <td class="mono" id="storeop10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="storeop10y_y3">0</td>
+          <td class="mono" id="storeop10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="storeop10y_y4">0</td>
+          <td class="mono" id="storeop10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="storeop10y_y5plus">0</td>
+          <td class="mono" id="storeop10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="storeop10y_total">0</td>
+          <td class="mono" id="storeop10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">本社経費</th>
+          <td class="mono" id="hq10y_y1">0</td>
+          <td class="mono" id="hq10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="hq10y_y2">0</td>
+          <td class="mono" id="hq10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="hq10y_y3">0</td>
+          <td class="mono" id="hq10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="hq10y_y4">0</td>
+          <td class="mono" id="hq10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="hq10y_y5plus">0</td>
+          <td class="mono" id="hq10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="hq10y_total">0</td>
+          <td class="mono" id="hq10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">営業利益（本社経費含む）</th>
+          <td class="mono" id="op10y_y1">0</td>
+          <td class="mono" id="op10y_y1_ratio">0.0%</td>
+
+          <td class="mono" id="op10y_y2">0</td>
+          <td class="mono" id="op10y_y2_ratio">0.0%</td>
+
+          <td class="mono" id="op10y_y3">0</td>
+          <td class="mono" id="op10y_y3_ratio">0.0%</td>
+
+          <td class="mono" id="op10y_y4">0</td>
+          <td class="mono" id="op10y_y4_ratio">0.0%</td>
+
+          <td class="mono" id="op10y_y5plus">0</td>
+          <td class="mono" id="op10y_y5plus_ratio">0.0%</td>
+
+          <td class="mono" id="op10y_total">0</td>
+          <td class="mono" id="op10y_total_ratio">0.0%</td>
+        </tr>
+
+        <tr>
+          <th rowspan="3">建設協力金</th>
+          <th colspan="2">貸出金</th>
+
+          <td class="mono" id="caLoan10y_y1" colspan="2">0.0</td>
+          <td class="mono" id="caLoan10y_y2" colspan="2">0.0</td>
+          <td class="mono" id="caLoan10y_y3" colspan="2">0.0</td>
+          <td class="mono" id="caLoan10y_y4" colspan="2">0.0</td>
+          <td class="mono" id="caLoan10y_y5plus" colspan="2">0.0</td>
+          <td class="mono" id="caLoan10y_total" colspan="2">0.0</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">返済金</th>
+
+          <td class="mono" id="caRepay10y_y1" colspan="2">0.0</td>
+          <td class="mono" id="caRepay10y_y2" colspan="2">0.0</td>
+          <td class="mono" id="caRepay10y_y3" colspan="2">0.0</td>
+          <td class="mono" id="caRepay10y_y4" colspan="2">0.0</td>
+          <td class="mono" id="caRepay10y_y5plus" colspan="2">0.0</td>
+          <td class="mono" id="caRepay10y_total" colspan="2">0.0</td>
+        </tr>
+
+        <tr>
+          <th colspan="2">貸出残高</th>
+
+          <td class="mono" id="caBal10y_y1" colspan="2">0.0</td>
+          <td class="mono" id="caBal10y_y2" colspan="2">0.0</td>
+          <td class="mono" id="caBal10y_y3" colspan="2">0.0</td>
+          <td class="mono" id="caBal10y_y4" colspan="2">0.0</td>
+          <td class="mono" id="caBal10y_y5plus" colspan="2">0.0</td>
+          <td class="mono" id="caBal10y_total" colspan="2">0.0</td>
+        </tr>
+
+        <tr>
+          <th colspan="3">投資総額</th>
+          <td class="monoB" id="investmentTotalK_total" colspan="6">-</td>
+          <td class="mono2" id="investmentTotalK_breakdown" colspan="6">-</td>
+        </tr>
+
+        <tr>
+          <th colspan="3">１０年営業キャッシュフロー</th>
+          <td class="monoB" id="opCashFlow10y_total" colspan="6">-</td>
+          <td class="mono2" id="opCashFlow10y_note" colspan="6"></td>
+        </tr>
+
+        <tr>
+          <th colspan="3">投資回収期間</th>
+          <td class="monoB" id="paybackPeriod10y_total" colspan="6">-</td>
+          <td class="mono2" colspan="6"> </td>
+        </tr>
+
+      </tbody>
+    </table>
+    </fieldset>
+
+    <fieldset>
+      <legend>不解約</legend>
+
+      <div style="margin:6px 0 10px;">
+        <span id="noCancelRiskNote"></span><br>
+      </div>
+
+      <table id="noCancelTable">
+        <thead>
+          <tr>
+            <th style="width:38%;">項目</th>
+            <th style="width:18%;">金額</th>
+            <th colspan="2">計算根拠・備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>解約日から不解約期間終了までの残賃料<br>
+            <span id="noCancelTermNote"></span></td>
+            
+            <td class="mono" id="nc_rentResidual_k">-</td>
+            <td>
+              <div>賃料　　　　　　　　　<span class="mono" id="nc_rent_k">-</span></div>
+              <div>経過月数　　　　　　　<span class="mono" id="nc_elapsed_m">-</span></div>
+              <div>不解約期間残月数　　　<span class="mono" id="nc_remaining_m">-</span></div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>投資未回収金額</td>
+            <td class="mono" id="nc_investUnrecovered_k">-</td>
+            <td>
+              <div>建物建築費　　　　　　<span class="mono" id="nc_building_k">-</span></div>
+              <div>内装等工事金額　　　　<span class="mono" id="nc_construction_k">-</span></div>
+              <div>撤退時累計回収額　　　<span class="mono" id="nc_recoveredInvest_k">-</span></div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>建設協力金未償還金額</td>
+            <td class="mono" id="nc_caUnrecovered_k">-</td>
+            <td>
+              <div>建設協力金　　　　　　<span class="mono" id="nc_ca_k">-</span></div>
+              <div>撤退時累計回収額　　　<span class="mono" id="nc_recoveredCa_k">-</span></div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>撤退時の原状回復費用</td>
+            <td class="mono" id="nc_restore_k">-</td>
+            <td id="nc_restore_note">撤退時は-で明け渡し</td>
+          </tr>
+
+          <tr>
+            <td><b>撤退コスト合計</b></td>
+            <td class="monoB" id="nc_total_k">-</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </fieldset>
+
+    <fieldset class="pl-monthly-fieldset">
+      <legend>結果（PL月次）</legend>
+
+      <!-- 追加：このラッパー内だけ縦横スクロール -->
+      <div class="pl-table-scroll">
+        <table class="pl-monthly-table">
+          <thead>
+            <tr>
+              <th>年月</th>
+              <th>月</th>
+              <th>売上(千円)</th>
+              <th>日販(千円/日)</th>
+              <th>営業総利益(千円)</th>
+              <th>人件費</th>
+              <th>販売管理費計</th>
+              <th>うち別途物流費</th>
+              <th>設備費合計</th>
+              <th>うち水道光熱費</th>
+              <th>うち減価償却費計</th>
+              <th>うち10年償却</th>
+              <th>うち20年償却</th>
+              <th>うち地代家賃</th>
+              <th>うち駐車場・看板料等、更新料</th>
+              <th>一般費計</th>
+              <th>うち公租公課</th>
+              <th>販売一般管理費合計</th>
+              <th>店舗営業利益</th>
+              <th>本社経費</th>
+              <th>営業利益</th>
+              <th>営業CF</th>
+              <th>累計営業CF</th>
+              <th>〇か月目</th>
+              <th>建設協力金償還金額</th>
+            </tr>
+          </thead>
+          <tbody id="plBody"></tbody>
+        </table>
+      </div>
+    </fieldset>
+
+
+  <!-- カニバリ計算表 -->
+  <fieldset id="cannibalFieldset">
+    <legend>カニバリ計算表</legend>
+
+    <p class="sub-cannibal-title">対象店舗数（既存店）</p>
+
+    <!-- 操作エリア -->
+    <div class="cannibal-toolbar">
+      <select id="cbTargetStoreCount">
+        <option value="1" selected>1店舗</option>
+        <option value="2">2店舗</option>
+        <option value="3">3店舗</option>
+        <option value="4">4店舗</option>
+        <option value="5">5店舗</option>
+      </select>
+    </div>
+
+    <p class="sub-cannibal-title">WAON分布図会員数</p>
+
+    <!-- 店舗入力フォーム（動的生成） -->
+    <div id="cbStoreInputContainer" class="cb-store-form-wrap"></div>
+
+    <div class="total-row">
+      <button id="btnApplyCannibal" type="button">カニバリ計算</button>
+    </div>
+
+    <!-- WAON分布図会員数 -->
+    <table id="waonDistTable">
+      <thead>
+        <tr id="waonHdrTopRow">
+          <th class="headerSB">店舗名</th>
+          <th class="headerB" id="waon_col_store1">1店舗目</th>
+          <th class="headerB" id="waon_col_store2">2店舗目</th>
+          <th class="headerB" id="waon_col_store3">3店舗目</th>
+          <th class="headerB" id="waon_col_store4">4店舗目</th>
+          <th class="headerB" id="waon_col_store5">5店舗目</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>店舗利用会員数【全数】</th>
+          <td class="mono" id="waon_users_total_1"></td>
+          <td class="mono" id="waon_users_total_2"></td>
+          <td class="mono" id="waon_users_total_3"></td>
+          <td class="mono" id="waon_users_total_4"></td>
+          <td class="mono" id="waon_users_total_5"></td>
+        </tr>
+
+        <tr>
+          <th>店舗利用会員数【影響数】</th>
+          <td class="mono" id="waon_users_impact_1"></td>
+          <td class="mono" id="waon_users_impact_2"></td>
+          <td class="mono" id="waon_users_impact_3"></td>
+          <td class="mono" id="waon_users_impact_4"></td>
+          <td class="mono" id="waon_users_impact_5"></td>
+        </tr>
+
+        <tr>
+          <th>店舗利用会員影響度</th>
+          <td class="mono" id="waon_impact_ratio_1"></td>
+          <td class="mono" id="waon_impact_ratio_2"></td>
+          <td class="mono" id="waon_impact_ratio_3"></td>
+          <td class="mono" id="waon_impact_ratio_4"></td>
+          <td class="mono" id="waon_impact_ratio_5"></td>
+        </tr>
+
+        <tr>
+          <th>既存店伸長率</th>
+          <td class="mono" id="waon_growth_1"></td>
+          <td class="mono" id="waon_growth_2"></td>
+          <td class="mono" id="waon_growth_3"></td>
+          <td class="mono" id="waon_growth_4"></td>
+          <td class="mono" id="waon_growth_5"></td>
+        </tr>
+
+        <tr>
+          <th>レジパターン</th>
+          <td class="mono" id="waon_staff_1"></td>
+          <td class="mono" id="waon_staff_2"></td>
+          <td class="mono" id="waon_staff_3"></td>
+          <td class="mono" id="waon_staff_4"></td>
+          <td class="mono" id="waon_staff_5"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- カニバリPL表（IDは必ず一意） -->
+    <table id="cannibalPlTable" class="ppt-capture-cannibal">
+      <thead>
+        <!-- タイトル行 -->
+        <tr id="cbHdrTopRow">
+          <th class="headerSB"></th>
+          <th class="headerB" colspan="6">本年度</th>
+        </tr>
+
+        <!-- 列見出し -->
+        <tr id="cbHdrLabelsRow">
+          <th>（単位：千円）</th>
+          <th id="cb_col_total">合計</th>
+          <th id="cb_col_store1">1店舗目</th>
+          <th id="cb_col_store2">2店舗目</th>
+          <th id="cb_col_store3">3店舗目</th>
+          <th id="cb_col_store4">4店舗目</th>
+          <th id="cb_col_store5">5店舗目</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- 平均日販 -->
+        <tr>
+          <th>平均日販</th>
+          <td class="mono" id="cb_avgDaily_total"></td>
+          <td class="mono" id="cb_avgDaily_store1"></td>
+          <td class="mono" id="cb_avgDaily_store2"></td>
+          <td class="mono" id="cb_avgDaily_store3"></td>
+          <td class="mono" id="cb_avgDaily_store4"></td>
+          <td class="mono" id="cb_avgDaily_store5"></td>
+        </tr>
+
+        <!-- 区切り -->
+        <tr>
+          <th class="section" colspan="8">単月PL</th>
+        </tr>
+
+        <!-- 総売上高 -->
+        <tr>
+          <th>総売上高</th>
+          <td class="mono" id="cb_sales_total"></td>
+          <td class="mono" id="cb_sales_store1"></td>
+          <td class="mono" id="cb_sales_store2"></td>
+          <td class="mono" id="cb_sales_store3"></td>
+          <td class="mono" id="cb_sales_store4"></td>
+          <td class="mono" id="cb_sales_store5"></td>
+        </tr>
+
+        <!-- 営業総利益 -->
+        <tr>
+          <th>営業総利益</th>
+          <td class="mono" id="cb_gp_total"></td>
+          <td class="mono" id="cb_gp_store1"></td>
+          <td class="mono" id="cb_gp_store2"></td>
+          <td class="mono" id="cb_gp_store3"></td>
+          <td class="mono" id="cb_gp_store4"></td>
+          <td class="mono" id="cb_gp_store5"></td>
+        </tr>
+
+        <!-- 販売一般管理費の内訳 -->
+        <tr>
+          <th>人件費合計</th>
+          <td class="mono" id="cb_labor_total"></td>
+          <td class="mono" id="cb_labor_store1"></td>
+          <td class="mono" id="cb_labor_store2"></td>
+          <td class="mono" id="cb_labor_store3"></td>
+          <td class="mono" id="cb_labor_store4"></td>
+          <td class="mono" id="cb_labor_store5"></td>
+        </tr>
+
+        <tr>
+          <th>地代家賃</th>
+          <td class="mono" id="cb_rent_total"></td>
+          <td class="mono" id="cb_rent_store1"></td>
+          <td class="mono" id="cb_rent_store2"></td>
+          <td class="mono" id="cb_rent_store3"></td>
+          <td class="mono" id="cb_rent_store4"></td>
+          <td class="mono" id="cb_rent_store5"></td>
+        </tr>
+
+        <tr>
+          <th>水道光熱費</th>
+          <td class="mono" id="cb_utility_total"></td>
+          <td class="mono" id="cb_utility_store1"></td>
+          <td class="mono" id="cb_utility_store2"></td>
+          <td class="mono" id="cb_utility_store3"></td>
+          <td class="mono" id="cb_utility_store4"></td>
+          <td class="mono" id="cb_utility_store5"></td>
+        </tr>
+
+        <tr>
+          <th>減価償却費</th>
+          <td class="mono" id="cb_depr_total"></td>
+          <td class="mono" id="cb_depr_store1"></td>
+          <td class="mono" id="cb_depr_store2"></td>
+          <td class="mono" id="cb_depr_store3"></td>
+          <td class="mono" id="cb_depr_store4"></td>
+          <td class="mono" id="cb_depr_store5"></td>
+        </tr>
+
+        <tr>
+          <th>その他販管費</th>
+          <td class="mono" id="cb_otherSga_total"></td>
+          <td class="mono" id="cb_otherSga_store1"></td>
+          <td class="mono" id="cb_otherSga_store2"></td>
+          <td class="mono" id="cb_otherSga_store3"></td>
+          <td class="mono" id="cb_otherSga_store4"></td>
+          <td class="mono" id="cb_otherSga_store5"></td>
+        </tr>
+
+        <!-- 販売一般管理費合計 -->
+        <tr>
+          <th>販売一般管理費合計</th>
+          <td class="mono" id="cb_sgaTotal_total"></td>
+          <td class="mono" id="cb_sgaTotal_store1"></td>
+          <td class="mono" id="cb_sgaTotal_store2"></td>
+          <td class="mono" id="cb_sgaTotal_store3"></td>
+          <td class="mono" id="cb_sgaTotal_store4"></td>
+          <td class="mono" id="cb_sgaTotal_store5"></td>
+        </tr>
+
+        <!-- 営業利益 -->
+        <tr>
+          <th>営業利益</th>
+          <td class="mono" id="cb_op_total"></td>
+          <td class="mono" id="cb_op_store1"></td>
+          <td class="mono" id="cb_op_store2"></td>
+          <td class="mono" id="cb_op_store3"></td>
+          <td class="mono" id="cb_op_store4"></td>
+          <td class="mono" id="cb_op_store5"></td>
+        </tr>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <!-- カニバリPL表（IDは必ず一意） -->
+  <table id="cannibalPlTable1" class="ppt-capture-cannibal">
+    <thead>
+      <!-- タイトル行 -->
+      <tr id="cbHdrTopRow1">
+        <th class="headerSB"></th>
+        <th class="headerB" colspan="7" id="cb_year_title_1">1年目【開店年度】</th>
+      </tr>
+
+      <!-- 列見出し -->
+      <tr id="cbHdrLabelsRow">
+        <th>（単位：千円）</th>
+        <th id="cb1_col_total">合計</th>
+        <th id="cb1_col_new">新店</th>
+        <th id="cb1_col_store1">1店舗目</th>
+        <th id="cb1_col_store2">2店舗目</th>
+        <th id="cb1_col_store3">3店舗目</th>
+        <th id="cb1_col_store4">4店舗目</th>
+        <th id="cb1_col_store5">5店舗目</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <!-- 平均日販 -->
+      <tr>
+        <th>平均日販</th>
+        <td class="mono" id="cb1_avgDaily_total"></td>
+        <td class="mono" id="cb1_avgDaily_new"></td>
+        <td class="mono" id="cb1_avgDaily_store1"></td>
+        <td class="mono" id="cb1_avgDaily_store2"></td>
+        <td class="mono" id="cb1_avgDaily_store3"></td>
+        <td class="mono" id="cb1_avgDaily_store4"></td>
+        <td class="mono" id="cb1_avgDaily_store5"></td>
+      </tr>
+
+      <!-- 区切り -->
+      <tr>
+        <th class="section" colspan="9">単月PL</th>
+      </tr>
+
+      <!-- 総売上高 -->
+      <tr>
+        <th>総売上高</th>
+        <td class="mono" id="cb1_sales_total"></td>
+        <td class="mono" id="cb1_sales_new"></td>
+        <td class="mono" id="cb1_sales_store1"></td>
+        <td class="mono" id="cb1_sales_store2"></td>
+        <td class="mono" id="cb1_sales_store3"></td>
+        <td class="mono" id="cb1_sales_store4"></td>
+        <td class="mono" id="cb1_sales_store5"></td>
+      </tr>
+
+      <!-- 営業総利益 -->
+      <tr>
+        <th>営業総利益</th>
+        <td class="mono" id="cb1_gp_total"></td>
+        <td class="mono" id="cb1_gp_new"></td>
+        <td class="mono" id="cb1_gp_store1"></td>
+        <td class="mono" id="cb1_gp_store2"></td>
+        <td class="mono" id="cb1_gp_store3"></td>
+        <td class="mono" id="cb1_gp_store4"></td>
+        <td class="mono" id="cb1_gp_store5"></td>
+      </tr>
+
+      <!-- 販売一般管理費の内訳 -->
+      <tr>
+        <th>人件費合計</th>
+        <td class="mono" id="cb1_labor_total"></td>
+        <td class="mono" id="cb1_labor_new"></td>
+        <td class="mono" id="cb1_labor_store1"></td>
+        <td class="mono" id="cb1_labor_store2"></td>
+        <td class="mono" id="cb1_labor_store3"></td>
+        <td class="mono" id="cb1_labor_store4"></td>
+        <td class="mono" id="cb1_labor_store5"></td>
+      </tr>
+
+      <tr>
+        <th>地代家賃</th>
+        <td class="mono" id="cb1_rent_total"></td>
+        <td class="mono" id="cb1_rent_new"></td>
+        <td class="mono" id="cb1_rent_store1"></td>
+        <td class="mono" id="cb1_rent_store2"></td>
+        <td class="mono" id="cb1_rent_store3"></td>
+        <td class="mono" id="cb1_rent_store4"></td>
+        <td class="mono" id="cb1_rent_store5"></td>
+      </tr>
+
+      <tr>
+        <th>水道光熱費</th>
+        <td class="mono" id="cb1_utility_total"></td>
+        <td class="mono" id="cb1_utility_new"></td>
+        <td class="mono" id="cb1_utility_store1"></td>
+        <td class="mono" id="cb1_utility_store2"></td>
+        <td class="mono" id="cb1_utility_store3"></td>
+        <td class="mono" id="cb1_utility_store4"></td>
+        <td class="mono" id="cb1_utility_store5"></td>
+      </tr>
+
+      <tr>
+        <th>減価償却費</th>
+        <td class="mono" id="cb1_depr_total"></td>
+        <td class="mono" id="cb1_depr_new"></td>
+        <td class="mono" id="cb1_depr_store1"></td>
+        <td class="mono" id="cb1_depr_store2"></td>
+        <td class="mono" id="cb1_depr_store3"></td>
+        <td class="mono" id="cb1_depr_store4"></td>
+        <td class="mono" id="cb1_depr_store5"></td>
+      </tr>
+
+      <tr>
+        <th>その他販管費</th>
+        <td class="mono" id="cb1_otherSga_total"></td>
+        <td class="mono" id="cb1_otherSga_new"></td>
+        <td class="mono" id="cb1_otherSga_store1"></td>
+        <td class="mono" id="cb1_otherSga_store2"></td>
+        <td class="mono" id="cb1_otherSga_store3"></td>
+        <td class="mono" id="cb1_otherSga_store4"></td>
+        <td class="mono" id="cb1_otherSga_store5"></td>
+      </tr>
+
+      <!-- 販売一般管理費合計 -->
+      <tr>
+        <th>販売一般管理費合計</th>
+        <td class="mono" id="cb1_sgaTotal_total"></td>
+        <td class="mono" id="cb1_sgaTotal_new"></td>
+        <td class="mono" id="cb1_sgaTotal_store1"></td>
+        <td class="mono" id="cb1_sgaTotal_store2"></td>
+        <td class="mono" id="cb1_sgaTotal_store3"></td>
+        <td class="mono" id="cb1_sgaTotal_store4"></td>
+        <td class="mono" id="cb1_sgaTotal_store5"></td>
+      </tr>
+
+      <!-- 営業利益 -->
+      <tr>
+        <th>営業利益</th>
+        <td class="mono" id="cb1_op_total"></td>
+        <td class="mono" id="cb1_op_new"></td>
+        <td class="mono" id="cb1_op_store1"></td>
+        <td class="mono" id="cb1_op_store2"></td>
+        <td class="mono" id="cb1_op_store3"></td>
+        <td class="mono" id="cb1_op_store4"></td>
+        <td class="mono" id="cb1_op_store5"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- =========================================
+    カニバリPL表（3年）
+    テーブルID: cannibalPlTable3
+    top/labels: cbHdrTopRow3, cbHdrLabelsRow3, cb_year_title_3
+    セルIDプレフィックス: cb3_
+  ========================================= -->
+  <table id="cannibalPlTable3" class="ppt-capture-cannibal">
+    <thead>
+      <tr id="cbHdrTopRow3">
+        <th class="headerSB"></th>
+        <th class="headerB" colspan="7" id="cb_year_title_3">3年目【開店3年目】</th>
+      </tr>
+      <tr id="cbHdrLabelsRow3">
+        <th>（単位：千円）</th>
+        <th id="cb3_col_total">合計</th>
+        <th id="cb3_col_new">新店</th>
+        <th id="cb3_col_store1">1店舗目</th>
+        <th id="cb3_col_store2">2店舗目</th>
+        <th id="cb3_col_store3">3店舗目</th>
+        <th id="cb3_col_store4">4店舗目</th>
+        <th id="cb3_col_store5">5店舗目</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <th>平均日販</th>
+        <td class="mono" id="cb3_avgDaily_total"></td>
+        <td class="mono" id="cb3_avgDaily_new"></td>
+        <td class="mono" id="cb3_avgDaily_store1"></td>
+        <td class="mono" id="cb3_avgDaily_store2"></td>
+        <td class="mono" id="cb3_avgDaily_store3"></td>
+        <td class="mono" id="cb3_avgDaily_store4"></td>
+        <td class="mono" id="cb3_avgDaily_store5"></td>
+      </tr>
+
+      <tr>
+        <th class="section" colspan="9">単月PL</th>
+      </tr>
+
+      <tr>
+        <th>総売上高</th>
+        <td class="mono" id="cb3_sales_total"></td>
+        <td class="mono" id="cb3_sales_new"></td>
+        <td class="mono" id="cb3_sales_store1"></td>
+        <td class="mono" id="cb3_sales_store2"></td>
+        <td class="mono" id="cb3_sales_store3"></td>
+        <td class="mono" id="cb3_sales_store4"></td>
+        <td class="mono" id="cb3_sales_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業総利益</th>
+        <td class="mono" id="cb3_gp_total"></td>
+        <td class="mono" id="cb3_gp_new"></td>
+        <td class="mono" id="cb3_gp_store1"></td>
+        <td class="mono" id="cb3_gp_store2"></td>
+        <td class="mono" id="cb3_gp_store3"></td>
+        <td class="mono" id="cb3_gp_store4"></td>
+        <td class="mono" id="cb3_gp_store5"></td>
+      </tr>
+
+      <tr>
+        <th>人件費合計</th>
+        <td class="mono" id="cb3_labor_total"></td>
+        <td class="mono" id="cb3_labor_new"></td>
+        <td class="mono" id="cb3_labor_store1"></td>
+        <td class="mono" id="cb3_labor_store2"></td>
+        <td class="mono" id="cb3_labor_store3"></td>
+        <td class="mono" id="cb3_labor_store4"></td>
+        <td class="mono" id="cb3_labor_store5"></td>
+      </tr>
+
+      <tr>
+        <th>地代家賃</th>
+        <td class="mono" id="cb3_rent_total"></td>
+        <td class="mono" id="cb3_rent_new"></td>
+        <td class="mono" id="cb3_rent_store1"></td>
+        <td class="mono" id="cb3_rent_store2"></td>
+        <td class="mono" id="cb3_rent_store3"></td>
+        <td class="mono" id="cb3_rent_store4"></td>
+        <td class="mono" id="cb3_rent_store5"></td>
+      </tr>
+
+      <tr>
+        <th>水道光熱費</th>
+        <td class="mono" id="cb3_utility_total"></td>
+        <td class="mono" id="cb3_utility_new"></td>
+        <td class="mono" id="cb3_utility_store1"></td>
+        <td class="mono" id="cb3_utility_store2"></td>
+        <td class="mono" id="cb3_utility_store3"></td>
+        <td class="mono" id="cb3_utility_store4"></td>
+        <td class="mono" id="cb3_utility_store5"></td>
+      </tr>
+
+      <tr>
+        <th>減価償却費</th>
+        <td class="mono" id="cb3_depr_total"></td>
+        <td class="mono" id="cb3_depr_new"></td>
+        <td class="mono" id="cb3_depr_store1"></td>
+        <td class="mono" id="cb3_depr_store2"></td>
+        <td class="mono" id="cb3_depr_store3"></td>
+        <td class="mono" id="cb3_depr_store4"></td>
+        <td class="mono" id="cb3_depr_store5"></td>
+      </tr>
+
+      <tr>
+        <th>その他販管費</th>
+        <td class="mono" id="cb3_otherSga_total"></td>
+        <td class="mono" id="cb3_otherSga_new"></td>
+        <td class="mono" id="cb3_otherSga_store1"></td>
+        <td class="mono" id="cb3_otherSga_store2"></td>
+        <td class="mono" id="cb3_otherSga_store3"></td>
+        <td class="mono" id="cb3_otherSga_store4"></td>
+        <td class="mono" id="cb3_otherSga_store5"></td>
+      </tr>
+
+      <tr>
+        <th>販売一般管理費合計</th>
+        <td class="mono" id="cb3_sgaTotal_total"></td>
+        <td class="mono" id="cb3_sgaTotal_new"></td>
+        <td class="mono" id="cb3_sgaTotal_store1"></td>
+        <td class="mono" id="cb3_sgaTotal_store2"></td>
+        <td class="mono" id="cb3_sgaTotal_store3"></td>
+        <td class="mono" id="cb3_sgaTotal_store4"></td>
+        <td class="mono" id="cb3_sgaTotal_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業利益</th>
+        <td class="mono" id="cb3_op_total"></td>
+        <td class="mono" id="cb3_op_new"></td>
+        <td class="mono" id="cb3_op_store1"></td>
+        <td class="mono" id="cb3_op_store2"></td>
+        <td class="mono" id="cb3_op_store3"></td>
+        <td class="mono" id="cb3_op_store4"></td>
+        <td class="mono" id="cb3_op_store5"></td>
+      </tr>
+    </tbody>
+  </table>
+
+
+  <!-- =========================================
+    カニバリPL表（5年）
+    テーブルID: cannibalPlTable5
+    top/labels: cbHdrTopRow5, cbHdrLabelsRow5, cb_year_title_5
+    セルIDプレフィックス: cb5_
+  ========================================= -->
+  <table id="cannibalPlTable5" class="ppt-capture-cannibal">
+    <thead>
+      <tr id="cbHdrTopRow5">
+        <th class="headerSB"></th>
+        <th class="headerB" colspan="7" id="cb_year_title_5">5年目【開店5年目】</th>
+      </tr>
+      <tr id="cbHdrLabelsRow5">
+        <th>（単位：千円）</th>
+        <th id="cb5_col_total">合計</th>
+        <th id="cb5_col_new">新店</th>
+        <th id="cb5_col_store1">1店舗目</th>
+        <th id="cb5_col_store2">2店舗目</th>
+        <th id="cb5_col_store3">3店舗目</th>
+        <th id="cb5_col_store4">4店舗目</th>
+        <th id="cb5_col_store5">5店舗目</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <th>平均日販</th>
+        <td class="mono" id="cb5_avgDaily_total"></td>
+        <td class="mono" id="cb5_avgDaily_new"></td>
+        <td class="mono" id="cb5_avgDaily_store1"></td>
+        <td class="mono" id="cb5_avgDaily_store2"></td>
+        <td class="mono" id="cb5_avgDaily_store3"></td>
+        <td class="mono" id="cb5_avgDaily_store4"></td>
+        <td class="mono" id="cb5_avgDaily_store5"></td>
+      </tr>
+
+      <tr>
+        <th class="section" colspan="9">単月PL</th>
+      </tr>
+
+      <tr>
+        <th>総売上高</th>
+        <td class="mono" id="cb5_sales_total"></td>
+        <td class="mono" id="cb5_sales_new"></td>
+        <td class="mono" id="cb5_sales_store1"></td>
+        <td class="mono" id="cb5_sales_store2"></td>
+        <td class="mono" id="cb5_sales_store3"></td>
+        <td class="mono" id="cb5_sales_store4"></td>
+        <td class="mono" id="cb5_sales_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業総利益</th>
+        <td class="mono" id="cb5_gp_total"></td>
+        <td class="mono" id="cb5_gp_new"></td>
+        <td class="mono" id="cb5_gp_store1"></td>
+        <td class="mono" id="cb5_gp_store2"></td>
+        <td class="mono" id="cb5_gp_store3"></td>
+        <td class="mono" id="cb5_gp_store4"></td>
+        <td class="mono" id="cb5_gp_store5"></td>
+      </tr>
+
+      <tr>
+        <th>人件費合計</th>
+        <td class="mono" id="cb5_labor_total"></td>
+        <td class="mono" id="cb5_labor_new"></td>
+        <td class="mono" id="cb5_labor_store1"></td>
+        <td class="mono" id="cb5_labor_store2"></td>
+        <td class="mono" id="cb5_labor_store3"></td>
+        <td class="mono" id="cb5_labor_store4"></td>
+        <td class="mono" id="cb5_labor_store5"></td>
+      </tr>
+
+      <tr>
+        <th>地代家賃</th>
+        <td class="mono" id="cb5_rent_total"></td>
+        <td class="mono" id="cb5_rent_new"></td>
+        <td class="mono" id="cb5_rent_store1"></td>
+        <td class="mono" id="cb5_rent_store2"></td>
+        <td class="mono" id="cb5_rent_store3"></td>
+        <td class="mono" id="cb5_rent_store4"></td>
+        <td class="mono" id="cb5_rent_store5"></td>
+      </tr>
+
+      <tr>
+        <th>水道光熱費</th>
+        <td class="mono" id="cb5_utility_total"></td>
+        <td class="mono" id="cb5_utility_new"></td>
+        <td class="mono" id="cb5_utility_store1"></td>
+        <td class="mono" id="cb5_utility_store2"></td>
+        <td class="mono" id="cb5_utility_store3"></td>
+        <td class="mono" id="cb5_utility_store4"></td>
+        <td class="mono" id="cb5_utility_store5"></td>
+      </tr>
+
+      <tr>
+        <th>減価償却費</th>
+        <td class="mono" id="cb5_depr_total"></td>
+        <td class="mono" id="cb5_depr_new"></td>
+        <td class="mono" id="cb5_depr_store1"></td>
+        <td class="mono" id="cb5_depr_store2"></td>
+        <td class="mono" id="cb5_depr_store3"></td>
+        <td class="mono" id="cb5_depr_store4"></td>
+        <td class="mono" id="cb5_depr_store5"></td>
+      </tr>
+
+      <tr>
+        <th>その他販管費</th>
+        <td class="mono" id="cb5_otherSga_total"></td>
+        <td class="mono" id="cb5_otherSga_new"></td>
+        <td class="mono" id="cb5_otherSga_store1"></td>
+        <td class="mono" id="cb5_otherSga_store2"></td>
+        <td class="mono" id="cb5_otherSga_store3"></td>
+        <td class="mono" id="cb5_otherSga_store4"></td>
+        <td class="mono" id="cb5_otherSga_store5"></td>
+      </tr>
+
+      <tr>
+        <th>販売一般管理費合計</th>
+        <td class="mono" id="cb5_sgaTotal_total"></td>
+        <td class="mono" id="cb5_sgaTotal_new"></td>
+        <td class="mono" id="cb5_sgaTotal_store1"></td>
+        <td class="mono" id="cb5_sgaTotal_store2"></td>
+        <td class="mono" id="cb5_sgaTotal_store3"></td>
+        <td class="mono" id="cb5_sgaTotal_store4"></td>
+        <td class="mono" id="cb5_sgaTotal_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業利益</th>
+        <td class="mono" id="cb5_op_total"></td>
+        <td class="mono" id="cb5_op_new"></td>
+        <td class="mono" id="cb5_op_store1"></td>
+        <td class="mono" id="cb5_op_store2"></td>
+        <td class="mono" id="cb5_op_store3"></td>
+        <td class="mono" id="cb5_op_store4"></td>
+        <td class="mono" id="cb5_op_store5"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- =========================================
+    カニバリPL表（10年）
+    テーブルID: cannibalPlTable10
+    top/labels: cbHdrTopRow10, cbHdrLabelsRow10, cb_year_title_10
+    セルIDプレフィックス: cb10_
+  ========================================= -->
+  <table id="cannibalPlTable10" class="ppt-capture-cannibal">
+    <thead>
+      <tr id="cbHdrTopRow10">
+        <th class="headerSB"></th>
+        <th class="headerB" colspan="7" id="cb_year_title_10">10年目【開店10年目】</th>
+      </tr>
+      <tr id="cbHdrLabelsRow10">
+        <th>（単位：千円）</th>
+        <th id="cb10_col_total">合計</th>
+        <th id="cb10_col_new">新店</th>
+        <th id="cb10_col_store1">1店舗目</th>
+        <th id="cb10_col_store2">2店舗目</th>
+        <th id="cb10_col_store3">3店舗目</th>
+        <th id="cb10_col_store4">4店舗目</th>
+        <th id="cb10_col_store5">5店舗目</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <th>平均日販</th>
+        <td class="mono" id="cb10_avgDaily_total"></td>
+        <td class="mono" id="cb10_avgDaily_new"></td>
+        <td class="mono" id="cb10_avgDaily_store1"></td>
+        <td class="mono" id="cb10_avgDaily_store2"></td>
+        <td class="mono" id="cb10_avgDaily_store3"></td>
+        <td class="mono" id="cb10_avgDaily_store4"></td>
+        <td class="mono" id="cb10_avgDaily_store5"></td>
+      </tr>
+
+      <tr>
+        <th class="section" colspan="9">単月PL</th>
+      </tr>
+
+      <tr>
+        <th>総売上高</th>
+        <td class="mono" id="cb10_sales_total"></td>
+        <td class="mono" id="cb10_sales_new"></td>
+        <td class="mono" id="cb10_sales_store1"></td>
+        <td class="mono" id="cb10_sales_store2"></td>
+        <td class="mono" id="cb10_sales_store3"></td>
+        <td class="mono" id="cb10_sales_store4"></td>
+        <td class="mono" id="cb10_sales_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業総利益</th>
+        <td class="mono" id="cb10_gp_total"></td>
+        <td class="mono" id="cb10_gp_new"></td>
+        <td class="mono" id="cb10_gp_store1"></td>
+        <td class="mono" id="cb10_gp_store2"></td>
+        <td class="mono" id="cb10_gp_store3"></td>
+        <td class="mono" id="cb10_gp_store4"></td>
+        <td class="mono" id="cb10_gp_store5"></td>
+      </tr>
+
+      <tr>
+        <th>人件費合計</th>
+        <td class="mono" id="cb10_labor_total"></td>
+        <td class="mono" id="cb10_labor_new"></td>
+        <td class="mono" id="cb10_labor_store1"></td>
+        <td class="mono" id="cb10_labor_store2"></td>
+        <td class="mono" id="cb10_labor_store3"></td>
+        <td class="mono" id="cb10_labor_store4"></td>
+        <td class="mono" id="cb10_labor_store5"></td>
+      </tr>
+
+      <tr>
+        <th>地代家賃</th>
+        <td class="mono" id="cb10_rent_total"></td>
+        <td class="mono" id="cb10_rent_new"></td>
+        <td class="mono" id="cb10_rent_store1"></td>
+        <td class="mono" id="cb10_rent_store2"></td>
+        <td class="mono" id="cb10_rent_store3"></td>
+        <td class="mono" id="cb10_rent_store4"></td>
+        <td class="mono" id="cb10_rent_store5"></td>
+      </tr>
+
+      <tr>
+        <th>水道光熱費</th>
+        <td class="mono" id="cb10_utility_total"></td>
+        <td class="mono" id="cb10_utility_new"></td>
+        <td class="mono" id="cb10_utility_store1"></td>
+        <td class="mono" id="cb10_utility_store2"></td>
+        <td class="mono" id="cb10_utility_store3"></td>
+        <td class="mono" id="cb10_utility_store4"></td>
+        <td class="mono" id="cb10_utility_store5"></td>
+      </tr>
+
+      <tr>
+        <th>減価償却費</th>
+        <td class="mono" id="cb10_depr_total"></td>
+        <td class="mono" id="cb10_depr_new"></td>
+        <td class="mono" id="cb10_depr_store1"></td>
+        <td class="mono" id="cb10_depr_store2"></td>
+        <td class="mono" id="cb10_depr_store3"></td>
+        <td class="mono" id="cb10_depr_store4"></td>
+        <td class="mono" id="cb10_depr_store5"></td>
+      </tr>
+
+      <tr>
+        <th>その他販管費</th>
+        <td class="mono" id="cb10_otherSga_total"></td>
+        <td class="mono" id="cb10_otherSga_new"></td>
+        <td class="mono" id="cb10_otherSga_store1"></td>
+        <td class="mono" id="cb10_otherSga_store2"></td>
+        <td class="mono" id="cb10_otherSga_store3"></td>
+        <td class="mono" id="cb10_otherSga_store4"></td>
+        <td class="mono" id="cb10_otherSga_store5"></td>
+      </tr>
+
+      <tr>
+        <th>販売一般管理費合計</th>
+        <td class="mono" id="cb10_sgaTotal_total"></td>
+        <td class="mono" id="cb10_sgaTotal_new"></td>
+        <td class="mono" id="cb10_sgaTotal_store1"></td>
+        <td class="mono" id="cb10_sgaTotal_store2"></td>
+        <td class="mono" id="cb10_sgaTotal_store3"></td>
+        <td class="mono" id="cb10_sgaTotal_store4"></td>
+        <td class="mono" id="cb10_sgaTotal_store5"></td>
+      </tr>
+
+      <tr>
+        <th>営業利益</th>
+        <td class="mono" id="cb10_op_total"></td>
+        <td class="mono" id="cb10_op_new"></td>
+        <td class="mono" id="cb10_op_store1"></td>
+        <td class="mono" id="cb10_op_store2"></td>
+        <td class="mono" id="cb10_op_store3"></td>
+        <td class="mono" id="cb10_op_store4"></td>
+        <td class="mono" id="cb10_op_store5"></td>
+      </tr>
+    </tbody>
+  </table>
+  </fieldset>
+
+  <!-- =========================
+  PPT / PDF 出力ボタン（物件検索の前に配置）
+  ※JS側: btnExportPpt / btnExportPdf にバインドされます
+  ========================= -->
+  <div class="entry-form">
+    <div class="btn-row btn-row-3col">
+      <button id="btnExportPpt" type="button">PPT生成</button>
+      <button id="btnExportPdf" type="button" class="btn-initial-cost">PDF生成</button>
+      <button id="btnReloadProperty" type="button">別物件を処理する<br>（画面を再読み込み）</button>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>経営計画書（PDF）</legend>
+
+  </fieldset>
+
+  <!-- 物件検索（Firestore: spots） -->
+  <fieldset id="spotSearchFieldset" style="margin-top: 20px;">
+    <legend>物件検索（保存済みフォーム呼び出し）</legend>
+
+    <div class="spot-search-wrap">
+      <div class="field" style="max-width: 520px;">
+        <label for="spotSearchInput">物件名（前方一致）</label>
+        <input
+          id="spotSearchInput"
+          type="text"
+          placeholder="例：国分寺"
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="spotSearchStatus" style="font-size:12px;color:#666;margin-top:6px;">
+        文字を入力すると候補が表示されます。
+      </div>
+
+      <div id="spotSearchSuggest" class="spot-search-suggest"></div>
+      <div id="spotSearchSelected" style="margin-top:10px;font-size:13px;color:#111;"></div>
+    </div>
+  </fieldset>
+
+  <!-- 物件一覧（登録済み） -->
+  <div class="spot-list-wrap">
+    <div class="spot-list-head">
+      <div class="spot-list-title">登録済み物件</div>
+    </div>
+
+    <div id="spotListTags" class="spot-list-tags" aria-label="登録済み物件一覧"></div>
+  </div>
+</main>
+<!-- ページTOP -->
+<script src="./js/backToTop.js"></script>
+<!-- 売上予測フォーム計算 -->
+<script src="./js/salesForm.js"></script>
+<!-- 売上 -->
+<script src="./js/salesCalc.js"></script>
+<!-- 営業総利益 -->
+<script type="module" src="./js/grossProfitCalc.js"></script>
+<!-- 人件費 -->
+<script type="module" src="./js/laborCostCalc.js"></script>
+<!-- うち別途物流費 -->
+<script src="./js/logisticsCostCalc.js"></script>
+<!-- 販売管理費計 -->
+<script src="./js/sgaCostCalc.js"></script>
+<!-- うち水道光熱費 -->
+<script type="module" src="./js/utilityCostCalc.js"></script>
+<!-- うち10年償却 -->
+<script src="./js/depreciation10Calc.js"></script>
+<!-- うち20年償却 -->
+<script type="module" src="./js/depreciation20Calc.js"></script>
+<!-- うち減価償却費計 -->
+<script src="./js/depreciationTotalCalc.js"></script>
+<!-- うち地代家賃 -->
+<script src="./js/rentCostCalc.js"></script>
+<!-- うち駐車場・看板料等、更新料 -->
+<script src="./js/parkingSignageRenewalCalc.js"></script>
+<!-- 設備費合計 -->
+<script src="./js/facilityTotalCalc.js"></script>
+<!-- 公租公課 -->
+<script type="module" src="./js/publicDuesCalc.js"></script>
+<!-- 一般費 -->
+<script type="module" src="./js/generalExpenseCalc.js"></script>
+<!-- 販売一般管理費合計 -->
+<script src="./js/sgaTotalCalc.js"></script>
+<!-- 店舗営業利益 -->
+<script src="./js/storeOperatingProfitCalc.js"></script>
+<!-- 本社経費 -->
+<script type="module" src="./js/hqCostCalc.js"></script>
+<!-- 営業利益 -->
+<script src="./js/opProfitCalc.js"></script>
+<!-- 営業CF -->
+<script src="./js/opCashFlowCalc.js"></script>
+<!-- 累計営業CF -->
+<script src="./js/cumulativeOpCashFlowCalc.js"></script>
+<!-- 〇か月目 -->
+<script src="./js/monthNoCalc.js"></script>
+<!-- 建設協力金償還金額 -->
+<script src="./js/constructionAssistRefundCalc.js"></script>
+<!-- 損益分岐点 -->
+<script src="./js/breakEvenPointCalc.js"></script>
+<!-- 投資回収期間 -->
+<script src="./js/investmentTotalCalc.js"></script>
+<!-- 不解約 -->
+<script type="module" src="./js/noCancelCalc.js"></script>
+<!-- Excelアップロード -->
+<script type="module" src="./js/excelSpotImport.js"></script>
+<!-- Excel保存 -->
+<script type="module" src="./js/spotSave.js"></script>
+<!-- フォーム保存 -->
+<script type="module" src="./js/formSave.js"></script>
+<!-- 物件基本情報表示 -->
+<script src="./js/basicInfo.js"></script>
+<!-- 工事マスタリスト処理 -->
+<script type="module" src="./js/initialCost.js"></script>
+<!-- 工事合計 -->
+<script src="./js/constructionReadonlyCards.js"></script>
+<!-- 工事カード処理 -->
+<script type="module" src="./js/constructionCard.js"></script>
+<!-- カニバリ -->
+<script type="module" src="./js/cannibalTable.js"></script>
+<!-- カニバリ開業年度 -->
+<script type="module" src="./js/cannibalTable1.js"></script>
+<!-- カニバリ3年目 -->
+<script type="module" src="./js/cannibalTable3.js"></script>
+<!-- カニバリ5年目 -->
+<script type="module" src="./js/cannibalTable5.js"></script>
+<!-- カニバリ10年目 -->
+<script type="module" src="./js/cannibalTable10.js"></script>
+<!-- カニバリ新店その他の販管費 -->
+<script src="./js/cannibalOtherSgaCalc.js"></script>
+<!-- 物件検索 -->
+<script type="module" src="./js/spotSearchLoad.js"></script>
+<!-- 物件一覧 -->
+<script type="module" src="./js/spotListTags.js"></script>
+<!-- アコーディオン化 -->
+<script src="./js/construction-collapse.js"></script>
+<!-- 物件検索一覧へ遷移 -->
+<script src="./js/headerScroll.js"></script>
+<!-- PPT生成 -->
+<script src="./js/ppt-export.js"></script>
+<!-- PDF生成 -->
+<script src="./js/pdf-export.js"></script>
+<!-- PLマイナス設定 -->
+<script src="./js/daily10y-negative.js"></script>
+<!-- カニバリマイナス設定 -->
+<script src="./js/cannibal-negative.js"></script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 再読み込み処理 -->
+<script src="./js/reload-property.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+:root{
+  /* Base */
+  --bg: #ffffff;
+  --fg: #1f2937;
+  --muted: #5f6b66;
+
+  /* Green theme */
+  --line: #cfe3d4;          /* 罫線 */
+  --line-soft: #e6f1e9;     /* tbodyの薄い罫線 */
+  --head: #eef8f1;          /* thead背景（緑系） */
+  --head-border: #b9d8c1;   /* thead下線 */
+
+  --accent: #0b6;           /* ボタン（OK） */
+  --accent-hover: #0a8a58;
+
+  --readonly-bg: #f3faf5;
+  --input-border: #bcd4c3;
+  --input-bg: #fffce8;
+
+  --ghost-bg: #edf4ef;
+  --ghost-fg: #2b3a33;
+  --section-bg: #ffffff;
+
+  /* ===== Entry form tokens ===== */
+  --entry-line: #d8e6dc;
+  --entry-muted: #5b6b62;
+  --entry-card: #f5fbf7;
+  --entry-label: #2f4a3a;
+  --entry-control-border: #c7dacd;
+  --entry-focus: #93c5aa;
+  --entry-badge-bg: #eefaf3;
+  --entry-badge-border: #bfe7d0;
+}
+
+*,
+*::before,
+*::after{
+  box-sizing: border-box;
+}
+
+body{
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+main{
+  margin: 16px;
+}
+
+/* 見出し */
+h1{
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+h2{
+  font-size: 16px;
+  margin: 18px 0 8px;
+}
+.note{
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 行レイアウト */
+.row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.grid2{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 900px){
+  .grid2{
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ボタン */
+button{
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: filter .15s ease, transform .08s ease;
+  width: 200px;
+}
+button:active{
+  transform: translateY(1px);
+}
+.ok{
+  color: #fff;
+  background: var(--accent);
+}
+.ok:hover{
+  background: var(--accent-hover);
+}
+.ghost{
+  color: var(--ghost-fg);
+  background: var(--ghost-bg);
+  border: 1px solid var(--line);
+}
+
+/* ステータス */
+#status{
+  margin-top: 10px;
+  font-size: 13px;
+  color: #2b3a33;
+  white-space: pre-wrap;
+}
+
+/* テーブル（表内スクロールなし） */
+.table-wrap{
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  overflow: visible;
+  max-height: none;
+}
+table{
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 14px;
+}
+th,
+td{
+  border: 1px solid var(--line);
+  padding: 8px;
+  vertical-align: top;
+}
+thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--head);
+  border-bottom: 1px solid var(--head-border);
+}
+tbody td{
+  border-top: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+td.num{
+  text-align: right;
+}
+
+/* 共通 input */
+input[type="text"],
+input[type="number"],
+select{
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--fg);
+}
+input[type="number"]{
+  text-align: right;
+}
+input:focus,
+select:focus{
+  outline: 2px solid var(--entry-focus);
+  outline-offset: 1px;
+}
+input.num{
+  width: 120px;
+  background: var(--input-bg);
+}
+
+/* readonly表示 */
+.fixed{
+  background: var(--readonly-bg);
+  color: #2e3c35;
+}
+td.readonly{
+  white-space: pre-line;
+  color: #2e3c35;
+  background: var(--readonly-bg);
+}
+
+/* 補助 */
+.small{
+  font-size: 12px;
+  color: var(--muted);
+}
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+.section{
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--section-bg);
+}
+.hint{
+  margin-top: 6px;
+}
+
+/* =======================================================
+   入力フォーム（販売管理費〜公租公課をこの見た目に寄せる）
+   使い方：対象ブロックを .entry-form で囲む
+   ======================================================= */
+.entry-form .section-title{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-size: 13px;
+  color: var(--entry-muted);
+}
+.entry-form .section-title .badge{
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--entry-badge-border);
+  background: var(--entry-badge-bg);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}
+
+/* fieldset全体 */
+.entry-form fieldset{
+  border: 1px solid var(--entry-line);
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 12px;
+  padding: 10px 12px 12px;
+}
+.entry-form legend{
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  padding: 0 6px;
+}
+
+/* 5列グリッド（PC） */
+.entry-form .form-grid{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 10px 12px;
+}
+
+/* span utility */
+.entry-form .span-2{ grid-column: span 2; }
+.entry-form .span-3{ grid-column: 1 / -1; }
+
+/* field */
+.entry-form .field{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.entry-form .field > label{
+  margin: 0;
+  font-size: 12px;
+  color: var(--entry-label);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+/* entry-form内コントロール */
+.entry-form input,
+.entry-form select{
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid var(--entry-control-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--fg);
+}
+
+/* 数値入力は淡い黄色で入力欄を強調 */
+.entry-form input[type="number"]{
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  background: var(--input-bg);
+}
+
+/* placeholder */
+.entry-form input::placeholder{
+  color: #8a968f;
+}
+
+/* readonly/disabled見た目 */
+.entry-form input[disabled],
+.entry-form select[disabled],
+.entry-form input[readonly]{
+  background: #f4f8f5;
+  color: #5b665f;
+  cursor: not-allowed;
+}
+
+/* focus */
+.entry-form input:focus,
+.entry-form select:focus{
+  outline: 2px solid var(--entry-focus);
+  outline-offset: 1px;
+  border-color: #9fcfb0;
+}
+
+/* sub card */
+.entry-form .sub-card{
+  border: 1px solid #dfece3;
+  border-radius: 10px;
+  background: var(--entry-card);
+  padding: 10px;
+}
+.entry-form .sub-card-title{
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #334155;
+  font-weight: 700;
+}
+
+/* mini grid (初期費用の3列など) */
+.entry-form .mini-grid{
+  display: grid;
+  grid-template-columns: minmax(130px,1fr) minmax(120px,1fr) minmax(120px,1fr);
+  gap: 8px;
+  align-items: end;
+}
+.entry-form .hint{
+  font-size: 11px;
+  color: var(--entry-muted);
+  line-height: 1.4;
+}
+
+/* 操作ボタン列 */
+.entry-form .btn-row{
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 0;
+}
+
+/* ===== responsive ===== */
+@media (max-width: 1400px){
+  .entry-form .form-grid{
+    grid-template-columns: repeat(4, minmax(200px, 1fr));
+  }
+}
+@media (max-width: 1100px){
+  .entry-form .form-grid{
+    grid-template-columns: repeat(3, minmax(190px, 1fr));
+  }
+}
+@media (max-width: 800px){
+  .entry-form .form-grid{
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+  .entry-form .mini-grid{
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px){
+  .entry-form .form-grid,
+  .entry-form .mini-grid{
+    grid-template-columns: 1fr;
+  }
+}

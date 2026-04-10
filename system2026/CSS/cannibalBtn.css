@@ -1,0 +1,24 @@
+/* 入力欄 + ボタンを横並び */
+.total-row {
+  padding: 0 350px 0 350px; /* 左右50px、下50px */
+  margin-top: 10px;
+  text-align: center;   /* ボタンを中央寄せ */
+}
+
+/* 損益計算書ボタン（工事費ボタンと同デザイン） */
+#btnApplyCannibal {
+  display: inline-block; /* 中央寄せ対象 */
+  flex: 0 0 auto;
+  width: 100%;
+  height: 42px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  white-space: nowrap;
+}

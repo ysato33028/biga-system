@@ -1,0 +1,358 @@
+/* =========================
+   daily10yTable / noCancelTable design
+   HTMLは変更しない
+========================= */
+
+#daily10yTable{
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fff;
+  color: #111;
+  border: 1px solid #d9d9d9;
+}
+
+/* 上段の列配分を明示
+   左3列: 説明エリア
+   中央10列: 1～5年目
+   右2列: 10年間合計 */
+#daily10yTable thead tr#plHdrTopRow > th:nth-child(1){
+  width: 26%;
+}
+#daily10yTable thead tr#plHdrTopRow > th:nth-child(2){
+  width: 58%;
+}
+#daily10yTable thead tr#plHdrTopRow > th:nth-child(3){
+  width: 16%;
+}
+
+#daily10yTable th,
+#daily10yTable td{
+  border: 1px solid #d9d9d9;
+  padding: 7px 8px;
+  vertical-align: middle;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: #111;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+#daily10yTable th{
+  font-weight: 700;
+}
+
+#daily10yTable td{
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* =========================
+   ヘッダー
+========================= */
+
+/* 最上段 */
+#daily10yTable thead tr#plHdrTopRow th{
+  background: #ffffff;
+  text-align: center;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* 2段目（年数） */
+#daily10yTable thead tr:nth-child(2) th{
+  background: #FFFFCC;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* 3段目（期間） */
+#daily10yTable thead tr:nth-child(3) th{
+  background: #FFFFCC;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* 左側単位セル */
+#daily10yTable thead tr:nth-child(2) th:first-child{
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* =========================
+   左ラベル
+========================= */
+
+/* セクション見出し（日販 / 単月PL / 建設協力金） */
+#daily10yTable tbody th[rowspan]{
+  background: #FFF2CC;
+  text-align: center;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* 項目名 */
+#daily10yTable tbody th:not([rowspan]){
+  background: #FFF2CC;
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* 空白見出しセル */
+#daily10yTable tbody th:empty{
+  background: #FFF2CC;
+}
+
+/* =========================
+   数値セル
+========================= */
+
+#daily10yTable tbody td{
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+/* 日販・損益分岐点 */
+#daily10yTable td.monoB{
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.0;
+}
+
+/* 通常値 */
+#daily10yTable td.mono{
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+/* 比率列はやや小さめ */
+#daily10yTable td[id$="_ratio"]{
+  font-size: 12px;
+  color: #333;
+}
+
+/* 合計列背景 */
+#daily10yTable td[id$="_total"],
+#daily10yTable td[id$="_total_ratio"],
+#daily10yTable td#daily10y_total,
+#daily10yTable td#breakEvenPoint10y_total{
+  background: #FFFFCC;
+}
+
+/* =========================
+   投資総額行
+========================= */
+
+#daily10yTable tbody tr:has(td#investmentTotalK_total) th,
+#daily10yTable td#investmentTotalK_total,
+#daily10yTable td#investmentTotalK_breakdown{
+  background: #FFFF00 !important;
+  color: #111;
+}
+
+#daily10yTable td#investmentTotalK_total{
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.0;
+}
+
+#daily10yTable td#investmentTotalK_breakdown{
+  font-size: 11px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+/* 10年営業CF・投資回収期間 */
+#daily10yTable td#opCashFlow10y_total,
+#daily10yTable td#paybackPeriod10y_total{
+  background: #ffffff !important;
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.0;
+}
+
+#daily10yTable td#opCashFlow10y_note{
+  background: #ffffff !important;
+  font-size: 11px;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* mono2 */
+#daily10yTable .mono2{
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* 上段ヘッダー強調 */
+#daily10yTable .monoheaderB,
+#daily10yTable .monoheaderSB{
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+/* =========================
+   強調赤枠
+========================= */
+
+#daily10yTable td#op10y_y4,
+#daily10yTable td#op10y_y4_ratio,
+#daily10yTable td#op10y_total,
+#daily10yTable td#op10y_total_ratio,
+#daily10yTable td#investmentTotalK_total,
+#daily10yTable td#opCashFlow10y_total,
+#daily10yTable td#paybackPeriod10y_total{
+  border: 3px solid #e60000 !important;
+}
+
+/* =========================
+   PPTキャプチャ専用
+   html2canvasで class="ppt-capture-daily10y" を付けた時だけ発火
+========================= */
+
+#daily10yTable.ppt-capture-daily10y{
+  width: 100%;
+  box-shadow: none;
+}
+
+#daily10yTable.ppt-capture-daily10y th,
+#daily10yTable.ppt-capture-daily10y td{
+  padding: 2px 3px;
+  border-color: #cfd6df;
+}
+
+/* 最上段 */
+#daily10yTable.ppt-capture-daily10y thead tr#plHdrTopRow th{
+  font-size: 38px;     /* 24 × 1.6 */
+  font-weight: 900;
+  line-height: 0.95;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* 年度 */
+#daily10yTable.ppt-capture-daily10y thead tr:nth-child(2) th{
+  font-size: 24px;     /* 15 × 1.6 */
+  font-weight: 900;
+  line-height: 0.95;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* 期間 */
+#daily10yTable.ppt-capture-daily10y thead tr:nth-child(3) th{
+  font-size: 18px;     /* 11 × 1.6 */
+  font-weight: 800;
+  line-height: 0.95;
+  padding-top: 1px;
+  padding-bottom: 1px;
+  word-break: keep-all;
+}
+
+/* セクション見出し */
+#daily10yTable.ppt-capture-daily10y tbody th[rowspan]{
+  font-size: 29px;     /* 18 × 1.6 */
+  font-weight: 900;
+  line-height: 0.95;
+  text-align: center;
+}
+
+/* 項目ラベル */
+#daily10yTable.ppt-capture-daily10y tbody th:not([rowspan]){
+  font-size: 22px;     /* 14 × 1.6 */
+  font-weight: 800;
+  line-height: 0.98;
+}
+
+/* 通常値 */
+#daily10yTable.ppt-capture-daily10y tbody td{
+  font-size: 22px;     /* 14 × 1.6 */
+  line-height: 0.98;
+}
+
+/* 比率 */
+#daily10yTable.ppt-capture-daily10y td[id$="_ratio"]{
+  font-size: 18px;     /* 11 × 1.6 */
+  line-height: 0.95;
+}
+
+/* 日販・損益分岐点 */
+#daily10yTable.ppt-capture-daily10y td.monoB{
+  font-size: 42px;     /* 26 × 1.6 */
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+/* 最重要セル */
+#daily10yTable.ppt-capture-daily10y td#investmentTotalK_total,
+#daily10yTable.ppt-capture-daily10y td#opCashFlow10y_total,
+#daily10yTable.ppt-capture-daily10y td#paybackPeriod10y_total{
+  font-size: 54px;     /* 34 × 1.6 */
+  font-weight: 900;
+  line-height: 0.92;
+}
+
+/* 注記 */
+#daily10yTable.ppt-capture-daily10y td#investmentTotalK_breakdown,
+#daily10yTable.ppt-capture-daily10y td#opCashFlow10y_note,
+#daily10yTable.ppt-capture-daily10y .mono2{
+  font-size: 16px;     /* 10 × 1.6 */
+  line-height: 1.0;
+}
+
+/* 営業利益強調 */
+#daily10yTable.ppt-capture-daily10y td#op10y_y4,
+#daily10yTable.ppt-capture-daily10y td#op10y_y4_ratio,
+#daily10yTable.ppt-capture-daily10y td#op10y_total,
+#daily10yTable.ppt-capture-daily10y td#op10y_total_ratio{
+  font-weight: 900;
+}
+
+/* =========================
+   noCancelTable
+========================= */
+
+#noCancelTable{
+  font-size: 160%;
+}
+
+#noCancelTable th,
+#noCancelTable td,
+#noCancelTable span,
+#noCancelTable div{
+  font-size: 1em;
+  line-height: 1.5;
+}
+
+#noCancelTable thead th{
+  background: #FFFF99 !important;
+}
+
+#noCancelTable td#nc_total_k{
+  border: 3px solid #e60000 !important;
+}

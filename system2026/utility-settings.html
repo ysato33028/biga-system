@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>水道光熱費係数【経営計画数値】編集</title>
+  <link rel="stylesheet" href="CSS/utilityStyle.css">
+  <link rel="stylesheet" href="CSS/header.css">
+</head>
+<body>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="./icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="index.html">HOME</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+  <main>
+    <h1>水道光熱費係数【経営計画数値】</h1>
+    <div class="note">
+      ・小数点は丸めません（入力した桁をそのまま保存）。<br>
+    </div>
+
+    <section class="section">
+      <h2>① 冷凍枚数別ベース（千円/月）</h2>
+      <div class="small">キー（9 / 15 / 18 / 24）は固定。値だけ編集できます。</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:25%;">冷凍枚数（固定）</th>
+              <th>base（千円/月）</th>
+            </tr>
+          </thead>
+          <tbody id="baseBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>② 季節指数（1-12月）</h2>
+      <div class="small">月（1〜12）は固定。指数だけ編集できます。</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:25%;">月（固定）</th>
+              <th>seasonIndex</th>
+            </tr>
+          </thead>
+          <tbody id="seasonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="row">
+      <button class="ok" id="btnSave" type="button">保存</button>
+    </div>
+
+    <div id="status" aria-live="polite"></div>
+  </main>
+
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6W5BFWF2F4N9PAMAPFQCZgeHzs0mQZgs",
+      authDomain: "biga-1151f.firebaseapp.com",
+      projectId: "biga-1151f",
+      storageBucket: "biga-1151f.firebasestorage.app",
+      messagingSenderId: "143231196199",
+      appId: "1:143231196199:web:e77ea690698a5e2c1f4202"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const statusEl = document.getElementById("status");
+    const baseBody = document.getElementById("baseBody");
+    const seasonBody = document.getElementById("seasonBody");
+
+    const FIXED_BASE_KEYS = [9, 15, 18, 24];
+    const FIXED_MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
+
+    const DEFAULT = {
+      baseByFreezerSheets: {
+        9:  377.629059701023,
+        15: 422.321918065775,
+        18: 494.055640916561,
+        24: 586.436430893767,
+      },
+      seasonIndexByMonth: {
+        12: 0.864900242465844,
+        1:  0.985517105161231,
+        2:  1.07219293291376,
+        3:  0.816832252712985,
+        4:  0.897729494226695,
+        5:  0.871908733290504,
+        6:  0.893842957312258,
+        7:  1.04181917735945,
+        8:  1.22152235236985,
+        9:  1.19953676398901,
+        10: 1.15224849592278,
+        11: 0.981949492275629,
+      }
+    };
+
+    function log(msg){ statusEl.textContent = msg; }
+
+    function parseNumStrict(s, label){
+      const n = Number(String(s).trim());
+      if (!Number.isFinite(n)) throw new Error(`数値として不正: ${label}="${s}"`);
+      return n;
+    }
+
+    function normalize(data){
+      const out = structuredClone(DEFAULT);
+
+      // base（キー固定）
+      const srcBase = data.baseByFreezerSheets || {};
+      FIXED_BASE_KEYS.forEach(k=>{
+        out.baseByFreezerSheets[k] = (srcBase[k] ?? srcBase[String(k)] ?? DEFAULT.baseByFreezerSheets[k]);
+      });
+
+      // season（1-12固定）
+      const srcSeason = data.seasonIndexByMonth || {};
+      FIXED_MONTHS.forEach(m=>{
+        out.seasonIndexByMonth[m] = (srcSeason[m] ?? srcSeason[String(m)] ?? DEFAULT.seasonIndexByMonth[m]);
+      });
+
+      return out;
+    }
+
+    function render(state){
+      baseBody.innerHTML = "";
+      FIXED_BASE_KEYS.forEach(k=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono fixed">${k}</td>
+          <td><input type="text" class="mono" data-base="${k}" value="${state.baseByFreezerSheets[k]}"></td>
+        `;
+        baseBody.appendChild(tr);
+      });
+
+      seasonBody.innerHTML = "";
+      FIXED_MONTHS.forEach(m=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono fixed">${m}</td>
+          <td><input type="text" class="mono" data-season="${m}" value="${state.seasonIndexByMonth[m]}"></td>
+        `;
+        seasonBody.appendChild(tr);
+      });
+    }
+
+    function readFromUI(current){
+      const out = structuredClone(current);
+
+      const base = {};
+      FIXED_BASE_KEYS.forEach(k=>{
+        const v = document.querySelector(`input[data-base="${k}"]`)?.value;
+        base[k] = parseNumStrict(v, `baseByFreezerSheets[${k}]`);
+      });
+
+      const season = {};
+      FIXED_MONTHS.forEach(m=>{
+        const v = document.querySelector(`input[data-season="${m}"]`)?.value;
+        season[m] = parseNumStrict(v, `seasonIndexByMonth[${m}]`);
+      });
+
+      out.baseByFreezerSheets = base;
+      out.seasonIndexByMonth = season;
+      return out;
+    }
+
+    async function load(){
+      const ref = doc(db, "settings", "utilityCostSettings");
+      const snap = await getDoc(ref);
+      const raw = snap.exists() ? (snap.data() || {}) : {};
+      return normalize(raw);
+    }
+
+    async function save(data){
+      const ref = doc(db, "settings", "utilityCostSettings");
+      await setDoc(ref, { ...data, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    let state;
+
+    async function reload(){
+      log("読み込み中...");
+      state = await load();
+      render(state);
+      log("読み込み完了");
+    }
+
+    document.getElementById("btnSave").addEventListener("click", async ()=>{
+      try{
+        log("保存中...");
+        const data = readFromUI(state);
+        await save(data);
+        log("保存しました ✅");
+      }catch(e){
+        log("保存エラー: " + (e?.message || e));
+      }
+    });
+
+    reload().catch(e=>log("初期化エラー: " + (e?.message || e)));
+  </script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 管理者権限 -->
+<script type="module" src="./js/admin-auth-guard.js"></script>
+</body>
+</html>

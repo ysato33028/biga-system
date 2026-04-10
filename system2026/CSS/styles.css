@@ -1,0 +1,412 @@
+:root{
+  --bg:#fff;
+  --fg:#1f2937;
+  --muted:#667085;
+  --line:#d0d7e2;
+  --line-soft:#e6ebf2;
+  --head:#f5f7fb;
+  --accent:#0b6;
+  --accent-2:#1f6feb;
+  --warn:#fffce8;
+  --card:#fafcff;
+  --danger:#c00;
+  --radius:12px;
+}
+
+/* ===== base ===== */
+*{ box-sizing:border-box; }
+
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--fg);
+  background:var(--bg);
+  width: 100%;
+  margin: 0;
+}
+
+main {
+  margin: 12px;
+
+}
+
+h2{
+  margin:0 0 10px;
+  font-size:22px;
+  line-height:1.3;
+}
+
+fieldset{
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:12px;
+  margin:0 0 14px;
+  background:#fff;
+}
+
+legend{
+  padding:0 8px;
+  font-size:13px;
+  font-weight:700;
+  color:#334155;
+}
+
+label{
+  display:block;
+  margin:10px 0 4px;
+  font-size:14px;
+}
+
+input, select, button{
+  width:100%;
+  padding:8px 10px;
+  font-size:14px;
+  border:1px solid #cfd6e2;
+  border-radius:8px;
+  background:#fff;
+}
+
+input:focus, select:focus, button:focus{
+  outline:2px solid #cfe3ff;
+  outline-offset:1px;
+}
+
+button{ cursor:pointer; }
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin:10px 0 12px;
+}
+
+.toolbar a{
+  display:inline-block;
+  padding:10px 12px;
+  border-radius:8px;
+  text-decoration:none;
+  color:#fff;
+  background:var(--accent);
+  font-size:13px;
+  font-weight:600;
+  line-height:1;
+}
+
+.note{
+  font-size:12px;
+  color:#555;
+  line-height:1.5;
+}
+
+.err{
+  color:var(--danger);
+  font-weight:600;
+  white-space:pre-wrap;
+}
+
+/* ===== tables ===== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+
+th, td{
+  border:1px solid var(--line);
+  padding:8px;
+  font-size:13px;
+  text-align:left;
+  vertical-align:middle;
+}
+
+th{ background:var(--head); }
+
+td:first-child, th:first-child{ text-align:left; }
+
+.mono{
+  text-align:right;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+}
+
+.monoheaderB{
+  background:#fff;
+  text-align:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:20px;
+  font-weight:700;
+}
+.monoheaderSB{
+  background:#fff;
+  text-align:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:14px;
+  font-weight:700;
+}
+.monoB{
+  text-align:right;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:20px;
+  font-weight:700;
+}
+.mono2{
+  text-align:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* ===== input form area ===== */
+.entry-form{
+  --entry-line:#d8dee8;
+  --entry-muted:#5c6677;
+  --entry-card:#f8fafc;
+}
+
+.entry-form .section-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:2px 0 10px;
+  font-size:13px;
+  color:var(--entry-muted);
+}
+
+.entry-form .section-title .badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--accent);
+  border:1px solid #bfe7d0;
+  background:#eefaf3;
+  padding:2px 8px;
+  border-radius:999px;
+  letter-spacing:.02em;
+}
+
+.entry-form fieldset{
+  border:1px solid var(--entry-line);
+  border-radius:12px;
+  background:#fff;
+  margin-bottom:12px;
+  padding:10px 12px 12px;
+}
+
+.entry-form legend{
+  font-size:13px;
+  font-weight:700;
+  color:#334155;
+  padding:0 6px;
+}
+
+.entry-form .form-grid{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(220px,1fr));
+  gap:10px 12px;
+}
+
+.entry-form .span-2{ grid-column:span 2; }
+.entry-form .span-3{ grid-column:1 / -1; }
+
+.entry-form .field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  min-width:0;
+}
+
+.entry-form .field > label{
+  margin:0;
+  font-size:12px;
+  color:#3f4a5a;
+  line-height:1.35;
+  font-weight:600;
+}
+
+.entry-form input,
+.entry-form select{
+  width:100%;
+  padding:8px 10px;
+  font-size:13px;
+  border:1px solid #cfd6e2;
+  border-radius:8px;
+  background:var(--warn);
+}
+
+.entry-form input[type="number"]{
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+  background:var(--warn);
+}
+
+.entry-form .hint{
+  font-size:11px;
+  color:var(--entry-muted);
+  line-height:1.4;
+}
+
+.entry-form .sub-card{
+  border:1px solid #e4e8f0;
+  border-radius:10px;
+  background:var(--entry-card);
+  padding:10px;
+}
+
+.entry-form .sub-card-title{
+  margin:0 0 8px;
+  font-size:12px;
+  color:#334155;
+  font-weight:700;
+}
+
+.entry-form .mini-grid{
+  display:grid;
+  grid-template-columns:minmax(130px,1fr) minmax(120px,1fr) minmax(120px,1fr);
+  gap:8px;
+  align-items:end;
+}
+
+/* ===== spot panel (read-only, input-like, 3 columns) ===== */
+.spot-panel{
+  border:1px solid #d9e2ef;
+  border-radius:12px;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%);
+  padding:12px;
+}
+
+.spot-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+  padding-bottom:8px;
+  border-bottom:1px solid #edf2f8;
+}
+
+.spot-title{
+  font-size:13px;
+  font-weight:700;
+  color:#2b3440;
+  letter-spacing:.02em;
+}
+
+.spot-chip{
+  font-size:11px;
+  font-weight:700;
+  color:#2d5b7c;
+  background:#edf6ff;
+  border:1px solid #d6e9fb;
+  border-radius:999px;
+  padding:2px 8px;
+  white-space:nowrap;
+}
+
+/* ここが要件: 1行3列 */
+#spotFieldContainer.spot-grid{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(220px,1fr));
+  gap:10px 12px;
+}
+
+#spotFieldContainer .spot-card{
+  border:1px solid #d8e0ec;
+  background:#fff;
+  border-radius:10px;
+  padding:8px 10px;
+  min-height:72px;
+  box-shadow:0 1px 0 rgba(20,30,55,.03);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+#spotFieldContainer .spot-label{
+  margin:0 0 6px;
+  font-size:11px;
+  color:#667085;
+  font-weight:700;
+  line-height:1.3;
+}
+
+#spotFieldContainer .spot-value{
+  font-size:14px;
+  color:#111827;
+  font-weight:700;
+  line-height:1.4;
+  word-break:break-word;
+}
+
+/* 任意: JSで wide/full 指定しても崩れないよう維持 */
+#spotFieldContainer .spot-card.wide{ grid-column:span 2; }
+#spotFieldContainer .spot-card.full{ grid-column:1 / -1; }
+
+/* ===== responsive ===== */
+@media (max-width:1200px){
+  .entry-form .form-grid{ grid-template-columns:repeat(2,minmax(220px,1fr)); }
+  #spotFieldContainer.spot-grid{ grid-template-columns:repeat(2,minmax(220px,1fr)); }
+}
+
+
+/*工事合計*/
+/* ここが要件: 1行3列 */
+#constructionFieldContainer.spot-grid{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(220px,1fr));
+  gap:10px 12px;
+}
+
+#constructionFieldContainer .spot-card{
+  border:1px solid #d8e0ec;
+  background:#fff;
+  border-radius:10px;
+  padding:8px 10px;
+  min-height:72px;
+  box-shadow:0 1px 0 rgba(20,30,55,.03);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+#constructionFieldContainer .spot-category{
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+}
+
+/* 工事合計(10年償却)対象（★） */
+#constructionFieldContainer .spot-category.is-10y{
+  color: #9f1239;          /* 文字: ローズ系 */
+  background: #f3f4f6;     /* 淡いピンク */
+  border-color: #e5e7eb;   /* 薄いピンク枠 */
+}
+
+#constructionFieldContainer .spot-label{
+  margin:0 0 6px;
+  font-size:11px;
+  color:#667085;
+  font-weight:700;
+  line-height:1.3;
+}
+
+#constructionFieldContainer .spot-value{
+  font-size:14px;
+  color:#111827;
+  font-weight:700;
+  line-height:1.4;
+  word-break:break-word;
+}
+
+/* 任意: JSで wide/full 指定しても崩れないよう維持 */
+#constructionFieldContainer .spot-card.wide{ grid-column:span 2; }
+#constructionFieldContainer .spot-card.full{ grid-column:1 / -1; }
+
+/* ===== responsive ===== */
+@media (max-width:1200px){
+  .entry-form .form-grid{ grid-template-columns:repeat(2,minmax(220px,1fr)); }
+  #constructionFieldContainer.spot-grid{ grid-template-columns:repeat(2,minmax(220px,1fr)); }
+}

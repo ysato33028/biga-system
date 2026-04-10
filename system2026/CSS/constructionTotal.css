@@ -1,0 +1,125 @@
+/* ===== 工事費用エリア（横並び + 見栄え改善） ===== */
+
+/* カード全体 */
+.sub-card.construction-summary {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+  padding: 14px 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* タイトル */
+.sub-card.construction-summary .sub-card-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.01em;
+}
+
+/* 入力欄 + ボタンを横並び */
+.construction-row {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap; /* 画面が狭い時は折り返し */
+}
+
+/* 合計欄側 */
+.construction-row .field {
+  flex: 1 1 320px;
+  min-width: 260px;
+}
+
+.construction-row .field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #4b5563;
+  font-weight: 600;
+}
+
+/* 合計input（disabledでも見やすく） */
+#construction-total-10y {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  box-sizing: border-box;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#construction-total-10y:disabled {
+  opacity: 1; /* disabled時の薄さを防ぐ */
+  color: #111827;
+  -webkit-text-fill-color: #111827; /* Safari対策 */
+}
+
+/* 入力欄 + ボタンを横並び */
+.constructionTotal-row {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap; /* 画面が狭い時は折り返し */
+  margin-bottom: 10px;
+}
+
+/* 合計欄側 */
+.constructionTotal-row .field {
+  flex: 1 1 320px;
+  min-width: 260px;
+}
+
+.constructionTotal-row .field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #4b5563;
+  font-weight: 600;
+}
+
+/* 合計input（disabledでも見やすく） */
+#construction-total {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  box-sizing: border-box;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#construction-total:disabled {
+  opacity: 1; /* disabled時の薄さを防ぐ */
+  color: #111827;
+  -webkit-text-fill-color: #111827; /* Safari対策 */
+}
+
+/* 計算ボタン */
+#btnConstructionCalc {
+  flex: 0 0 auto;
+  width: 25%;
+  height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  white-space: nowrap;
+}

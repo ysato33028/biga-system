@@ -1,0 +1,286 @@
+/* ./css/pdf.css */
+
+/* =========================
+   経営計画書（PDF）全体
+========================= */
+.pdf-block{
+  background:#fff;
+  color:#111;
+  padding:6px;
+  font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif;
+}
+
+/* =========================
+   ヘッダー
+========================= */
+.pdf-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:10px;
+}
+.pdf-title{
+  margin:0;
+  font-size:20px;
+  font-weight:800;
+}
+.pdf-title .pdf-name{ font-weight:900; }
+.pdf-meta{
+  text-align:right;
+  font-size:12px;
+  line-height:1.4;
+}
+
+/* 区切り線 */
+.pdf-hr{
+  margin:12px 0;
+  border:none;
+  border-top:1px solid #e5e7eb;
+}
+
+/* 見出し */
+.pdf-h3{
+  margin:10px 0 6px;
+  font-size:15px;
+}
+.pdf-h3.mt{ margin-top:14px; }
+
+/* 小見出し（（４）建物計画の「①床面積内訳」など） */
+.pdf-subtitle{
+  margin: 6px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color:#111;
+}
+
+/* =========================
+   説明ボックス
+========================= */
+.pdf-box{
+  border:0;
+  border-radius:10px;
+  padding:10px;
+  font-size:13px;
+  line-height:1.6;
+}
+.pdf-box-title{
+  font-weight:700;
+  margin-bottom:6px;
+}
+.pdf-box-text{ white-space:pre-wrap; }
+.pdf-spacer{ height:10px; }
+
+/* =========================
+   共通テーブル
+========================= */
+.pdf-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+.pdf-table th,
+.pdf-table td{
+  border:1px solid #e5e7eb;
+  padding:6px;
+}
+.pdf-th-center{
+  background:#f8fafc;
+  text-align:center;
+}
+.pdf-th{ background:#f8fafc; }
+.pdf-td-right{ text-align:right; }
+.pdf-td-right.is-neg{ color:#c00000; font-weight:800; }
+
+/* （２）世帯数状況テーブル：1枚目寄せ（幅50%） */
+.pdf-house-wrap{
+  width: 50%;
+  max-width: 520px;
+}
+
+/* =========================
+   カード行（（３）・（４）で使用）
+========================= */
+.pdf-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.pdf-card{
+  flex:1 1 180px;
+  border:0;
+  border-radius:10px;
+  padding:10px;
+}
+.pdf-card-label{
+  font-size:12px;
+  color:#475569;
+}
+.pdf-card-value{
+  font-weight:800;
+  font-size:15px;
+  margin-top:4px;
+}
+
+/* 注意文 */
+.pdf-note{
+  font-size:12px;
+  color:#64748b;
+  margin-bottom:6px;
+}
+
+/* =========================
+   （５）収益予測（月間） 3表の並びを「添付の見た目」に寄せる
+   - 3つ横並び（折返しなし）
+   - グレー背景・太枠
+   - 表内余白小さめ、文字は詰める
+========================= */
+
+/* 3ブロックを横並び固定 */
+.pdf-rev-grid{
+  display:flex;
+  gap: 12px;
+  flex-wrap: nowrap;        /* 3つを同じ行に固定（A4幅前提） */
+  align-items: flex-start;
+}
+
+/* 各ブロック（グレー背景＋枠） */
+.pdf-rev-block{
+  background:#FFFFFF;      
+  border:0; 
+  padding: 8px 8px 10px;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;             /* flexのはみ出し抑制 */
+}
+
+/* 見出し（ブロック内の小タイトル） */
+.pdf-rev-head{
+  font-size: 12px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color:#111;
+}
+
+/* 収益予測の表 */
+.pdf-rev-table{
+  width:100%;
+  border-collapse: collapse;
+  background: transparent;
+  font-size: 11px;          /* 詰める */
+}
+
+/* セル枠：添付のように濃い */
+.pdf-rev-table th,
+.pdf-rev-table td{
+  padding: 4px 6px;
+  line-height: 1.2;
+}
+
+/* 表のヘッダ（灰色の上に少し濃いヘッダ感） */
+.pdf-rev-th{
+  text-align:center;
+  font-weight: 800;
+}
+
+/* 左列（項目） */
+.pdf-rev-thl{
+  text-align:left;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 右寄せ */
+.pdf-rev-tdr{
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 強調行（店舗利益など） */
+.pdf-rev-strong th,
+.pdf-rev-strong td{
+  font-weight: 900;
+}
+
+/* 強調行（店舗利益など） */
+.pdf-rev-strong th{
+  background: rgba(0,0,0,0.06);
+}
+
+/* 売上予測ブロックの下のミニ情報 */
+.pdf-rev-mini{
+  margin-top: 8px;
+  font-size: 11px;
+}
+.pdf-rev-mini-row{
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+.pdf-rev-mini-label{
+  font-weight: 800;
+}
+.pdf-rev-mini-val{
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pdf-rev-warn{
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #c00000;           /* 添付の赤注意 */
+}
+
+/* A4で詰め切れない場合の保険（極端に幅が足りない時は折り返し許可） */
+@media (max-width: 900px){
+  .pdf-rev-grid{ flex-wrap: wrap; }
+  .pdf-rev-block{ flex: 1 1 320px; }
+}
+
+/* =========================
+   2. 投資計画（単位千円）内訳テーブル（追加）
+========================= */
+.pdf-invest-table th,
+.pdf-invest-table td{
+  vertical-align: top;
+}
+
+.pdf-invest-strong th,
+.pdf-invest-strong td{
+  font-weight: 900;
+  background: rgba(0,0,0,0.03);
+}
+
+/* =========================
+   ✅ PDF表示/印刷 1.5倍対応
+   - 画面：1.5倍で見やすく
+   - 印刷(html2canvas->jsPDF / ブラウザ印刷)：大きくしつつA4に収める
+========================= */
+
+/* 1) 画面上は 1.5倍で表示（見やすさ優先） */
+#pdf-content.pdf-block{
+  transform: scale(1.5);
+  transform-origin: top left;
+
+  /* scaleすると見かけ上のサイズが増えるので、親のレイアウト崩れ防止 */
+  width: calc(100% / 1.5);
+}
+
+/* 2) 印刷時（ブラウザ印刷）も同じく大きくしつつ、ページからはみ出さないように調整 */
+@media print {
+  /* 印刷余白を小さく（環境依存で完全には効かないが効くことが多い） */
+  @page { margin: 8mm; }
+
+  #pdf-content.pdf-block{
+    transform: scale(1.5);
+    transform-origin: top left;
+    width: calc(100% / 1.5);
+  }
+
+  /* 印刷時に不要な余白が出やすいので微調整 */
+  .pdf-block{
+    padding: 12px;
+  }
+}

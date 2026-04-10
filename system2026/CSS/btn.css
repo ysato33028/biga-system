@@ -1,0 +1,170 @@
+.entry-form .btn-row{
+  padding: 0 350px 0 350px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* 3ボタン横並び */
+.entry-form .btn-row-3col{
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.entry-form .btn-row button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  text-align: center;
+  white-space: normal;
+}
+
+/* 3列の幅を均等 */
+.entry-form .btn-row-3col > button{
+  flex: 1 1 0;
+}
+
+.entry-form #btnSave{
+  background: var(--accent);
+  color: #fff;
+}
+
+.entry-form .btn-initial-cost{
+  background: #555;
+  color: #fff;
+}
+
+/* 入力欄 + ボタンを横並び */
+.total-row {
+  padding: 0 350px 0 350px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* 損益計算書ボタン */
+#btnCalc {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 42px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  white-space: nowrap;
+}
+
+#btnCalc:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+  transform: translateY(-1px);
+}
+
+#btnCalc:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22);
+}
+
+#btnCalc:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 2px;
+}
+
+/* PPT */
+#btnExportPpt{
+  color: #fff;
+  background: #ff3333;
+}
+
+#btnExportPpt:hover{
+  filter: brightness(1.05);
+  box-shadow: 0 6px 14px rgba(255, 51, 51, 0.28);
+  transform: translateY(-1px);
+}
+
+#btnExportPpt:active{
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(255, 51, 51, 0.22);
+}
+
+#btnExportPpt:focus-visible{
+  outline: 3px solid rgba(255, 51, 51, 0.25);
+  outline-offset: 2px;
+}
+
+/* PDF */
+#btnExportPdf{
+  background: #660000;
+  color: #fff;
+}
+
+#btnExportPdf:hover{
+  filter: brightness(1.06);
+  box-shadow: 0 6px 14px rgba(102, 0, 0, 0.22);
+  transform: translateY(-1px);
+}
+
+#btnExportPdf:active{
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(102, 0, 0, 0.16);
+}
+
+#btnExportPdf:focus-visible{
+  outline: 3px solid rgba(102, 0, 0, 0.18);
+  outline-offset: 2px;
+}
+
+/* 再読み込み */
+#btnReloadProperty{
+  color: #fff;
+  background: linear-gradient(135deg, #059669, #047857);
+}
+
+#btnReloadProperty:hover{
+  filter: brightness(1.05);
+  box-shadow: 0 6px 14px rgba(5, 150, 105, 0.28);
+  transform: translateY(-1px);
+}
+
+#btnReloadProperty:active{
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(5, 150, 105, 0.22);
+}
+
+#btnReloadProperty:focus-visible{
+  outline: 3px solid rgba(5, 150, 105, 0.24);
+  outline-offset: 2px;
+}
+
+#btnReloadProperty:disabled{
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* 画面が狭い時は縦並びに戻す */
+@media (max-width: 1100px){
+  .entry-form .btn-row,
+  .total-row{
+    padding: 0 24px;
+  }
+
+  .entry-form .btn-row-3col{
+    flex-direction: column;
+  }
+}

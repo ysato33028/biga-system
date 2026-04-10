@@ -1,0 +1,64 @@
+/* =========================================
+   Spot List Tags (Registered Spots)
+   ========================================= */
+
+.spot-list-wrap{
+  margin-top: 10px;
+  max-width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: rgba(255,255,255,.72);
+  padding: 10px;
+}
+
+.spot-list-head{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap:5px;
+  margin-bottom: 8px;
+}
+
+.spot-list-title{
+  font-weight: 800;
+  font-size: 13px;
+  color:#0f172a;
+}
+
+.spot-list-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.spot-list-status{
+  font-size: 12px;
+  color:#64748b;
+}
+
+.spot-list-reload{
+  appearance:none;
+  border: 1px solid rgba(226,232,240,1);
+  background: rgba(255,255,255,.9);
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor:pointer;
+  font-size: 12px;
+  color:#0f172a;
+}
+
+.spot-list-reload:hover{
+  background: rgba(248,250,252,1);
+  border-color: rgba(148,163,184,1);
+}
+
+.spot-list-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+
+/* 既存の spot-tag デザインを流用（spot-search-tags.css の定義が使われる想定） */
+/* もし spot-search-tags.css を読み込まないページでも使いたい場合は、
+   spot-tag / spot-tag__name などをここにコピーしてください。 */

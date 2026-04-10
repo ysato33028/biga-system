@@ -1,0 +1,105 @@
+/* =========================================
+   Spot Search Tags UI
+   ========================================= */
+
+:root{
+  --tag-bg: rgba(255,255,255,.9);
+  --tag-bg-hover: rgba(248,250,252,1);
+  --tag-line: rgba(226,232,240,1); /* slate-200 */
+  --tag-text: #0f172a;            /* slate-900 */
+  --tag-muted: #64748b;           /* slate-500 */
+  --tag-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+  --tag-radius: 999px;
+}
+
+.spot-suggest {
+  display: none;
+  margin-top: 10px;
+}
+
+.spot-suggest.is-open{
+  display:block;
+}
+
+/* チップが並ぶ “タグ一覧” */
+.spot-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  border-radius: 16px;
+  background: rgba(255,255,255,.72);
+}
+
+/* 1つのタグ */
+.spot-tag{
+  appearance:none;
+  border: 1px solid var(--tag-line);
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  border-radius: var(--tag-radius);
+  padding: 8px 12px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  max-width: 20%;
+  transition: transform .06s ease, background .12s ease, border-color .12s ease;
+}
+
+.spot-tag:hover{
+  background: var(--tag-bg-hover);
+  border-color: rgba(148,163,184,1); /* slate-400 */
+  transform: translateY(-1px);
+}
+
+.spot-tag:active{
+  transform: translateY(0px) scale(.99);
+}
+
+.spot-tag:focus-visible{
+  outline: 3px solid rgba(37,99,235,.25); /* blue-600 */
+  outline-offset: 2px;
+}
+
+.spot-tag__name{
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 26ch;
+}
+
+.spot-tag__meta{
+  font-size: 11px;
+  color: var(--tag-muted);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.spot-tag__dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(37,99,235,.85);
+  flex: 0 0 auto;
+}
+
+/* 候補なし */
+.spot-tags-empty{
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--tag-muted);
+}
+
+/* 画面が狭いときの見やすさ */
+@media (max-width: 520px){
+  .spot-tag{
+    padding: 9px 12px;
+  }
+  .spot-tag__name{
+    max-width: 20ch;
+  }
+}

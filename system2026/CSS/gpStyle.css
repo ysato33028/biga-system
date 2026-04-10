@@ -1,0 +1,235 @@
+:root{
+  /* Base */
+  --bg: #ffffff;
+  --fg: #1f2937;
+  --muted: #5f6b66;
+
+  /* Green theme */
+  --line: #cfe3d4;
+  --line-soft: #e6f1e9;
+  --head: #eef8f1;
+  --head-border: #b9d8c1;
+
+  --accent: #0b6;
+  --accent-hover: #0a8a58;
+
+  --readonly-bg: #f3faf5;
+  --input-border: #bcd4c3;
+  --input-bg: #fffce8;
+
+  --ghost-bg: #edf4ef;
+  --ghost-fg: #2b3a33;
+  --section-bg: #ffffff;
+
+  /* entry form tokens */
+  --entry-line: #d8e6dc;
+  --entry-muted: #5b6b62;
+  --entry-card: #f5fbf7;
+  --entry-label: #2f4a3a;
+  --entry-control-border: #c7dacd;
+  --entry-focus: #93c5aa;
+  --entry-badge-bg: #eefaf3;
+  --entry-badge-border: #bfe7d0;
+}
+
+*,
+*::before,
+*::after{
+  box-sizing: border-box;
+}
+
+body{
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+main{
+  margin: 16px;
+  max-width: 1100px;
+}
+
+/* 見出し */
+h1{
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+h2{
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.note{
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* セクション */
+.section{
+  margin-bottom: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--section-bg);
+}
+
+/* 補助 */
+.small{
+  font-size: 12px;
+  color: var(--muted);
+}
+.hint{
+  margin-top: 6px;
+}
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* 行レイアウト */
+.row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ボタン */
+button{
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: filter .15s ease, transform .08s ease;
+  min-width: 200px;
+}
+button:active{
+  transform: translateY(1px);
+}
+.ok{
+  color: #fff;
+  background: var(--accent);
+}
+.ok:hover{
+  background: var(--accent-hover);
+}
+.ghost{
+  color: var(--ghost-fg);
+  background: var(--ghost-bg);
+  border: 1px solid var(--line);
+}
+
+/* ステータス */
+#status{
+  margin-top: 10px;
+  font-size: 13px;
+  color: #2b3a33;
+  white-space: pre-wrap;
+  min-height: 1.4em;
+}
+
+/* テーブル（表内スクロールなし） */
+.table-wrap{
+  overflow: visible;
+  max-height: none;
+}
+
+table{
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+th,
+td{
+  border: 1px solid var(--line);
+  padding: 8px;
+  vertical-align: middle;
+}
+
+thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--head);
+  border-bottom: 1px solid var(--head-border);
+}
+
+tbody td{
+  border-top: 1px solid var(--line-soft);
+}
+
+/* 元HTML互換 */
+td.range{
+  width: 45%;
+}
+
+td.num{
+  text-align: right;
+}
+
+/* 入力 */
+input[type="text"],
+input[type="number"],
+select{
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--fg);
+}
+
+input[type="number"]{
+  text-align: right;
+}
+
+input:focus,
+select:focus{
+  outline: 2px solid var(--entry-focus);
+  outline-offset: 1px;
+}
+
+input.num{
+  width: 120px;
+  background: var(--input-bg);
+}
+
+/* readonly表示 */
+.fixed{
+  background: var(--readonly-bg);
+  color: #2e3c35;
+}
+td.readonly{
+  white-space: pre-line;
+  color: #2e3c35;
+  background: var(--readonly-bg);
+}
+
+/* entry-form（必要時） */
+.entry-form .section-title{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-size: 13px;
+  color: var(--entry-muted);
+}
+.entry-form .section-title .badge{
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--entry-badge-border);
+  background: var(--entry-badge-bg);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}

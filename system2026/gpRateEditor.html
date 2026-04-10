@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>営業総利益率【経営計画数値】編集</title>
+  <link rel="stylesheet" href="CSS/gpStyle.css">
+  <link rel="stylesheet" href="CSS/header.css">
+</head>
+<body>
+<header class="header-3">
+  <div class="header-inner">
+    <div class="logo">
+      <img src="./icon/logo2.jpg">
+    </div>
+    <nav class="header-nav">
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="index.html">HOME</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="gpRateEditor.html" target="_blank" rel="noopener noreferrer">営業総利益率</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="laborRateEditor.html" target="_blank" rel="noopener noreferrer">人件費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="utility-settings.html" target="_blank" rel="noopener noreferrer">水道光熱費係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="other-coef-settings.html" target="_blank" rel="noopener noreferrer">その他係数</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="construction.html" target="_blank" rel="noopener noreferrer">建設コスト</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post2" href="shopDB.html" target="_blank" rel="noopener noreferrer">既存店DB</a>
+      </div>
+      <div class="header-nav-item">
+        <a class="header-button header-post" href="#" onclick="logout()">ログアウト</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>営業総利益率【経営計画数値】</h1>
+      <div class="note">
+        ・右側は「%（パーセント）」で編集します（例：27.77）。保存時に内部では 0.2777 の小数として保存します。<br>
+      </div>
+    <section class="section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日販レンジ</th>
+              <th>営業総利益率（%）</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+
+      <div class="row">
+        <button class="ok" id="btnSave" type="button">データを保存</button>
+      </div>
+
+      <div id="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    // ===== Firebase config（あなたの提示をそのまま使用）=====
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6W5BFWF2F4N9PAMAPFQCZgeHzs0mQZgs",
+      authDomain: "biga-1151f.firebaseapp.com",
+      projectId: "biga-1151f",
+      storageBucket: "biga-1151f.firebasestorage.app",
+      messagingSenderId: "143231196199",
+      appId: "1:143231196199:web:e77ea690698a5e2c1f4202"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ===== デフォルト（Firestoreが空でも表示できる）=====
+    const defaultThresholds = [1, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000];
+    const defaultRates = [
+      0.239200587084653,
+      0.243118074769024,
+      0.250344744568232,
+      0.25593586285458,
+      0.258318755433606,
+      0.261738304099147,
+      0.264081857278864,
+      0.264967099211757,
+      0.266610683959993,
+      0.269012670130005,
+      0.2706292153865,
+      0.27423584706001,
+      0.274813983588319,
+      0.274813983588319,
+      0.274813983588319,
+      0.2777,
+    ];
+
+    const statusEl = document.getElementById("status");
+    const tblBody = document.getElementById("tblBody");
+
+    function log(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function toPct(rateDecimal) {
+      const x = rateDecimal ?? 0;
+
+      // 既に数値なら → 可能な限り全桁（必要十分な桁数）で文字列化
+      // ※ 0.1 * 100 みたいな誤差回避も考えて、toPrecision を使ってから不要な0を落とす
+      if (typeof x === "number") {
+        if (!Number.isFinite(x)) return "0";
+        const pct = x * 100;
+
+        // 15桁精度で文字列化 → 末尾の不要な0や . を削除
+        return String(pct.toPrecision(15)).replace(/(?:\.0+|(\.\d+?)0+)$/, "$1");
+      }
+
+      // 文字列で渡ってきた場合（Firestoreから文字列で来るなど）も想定
+      const n = Number(x);
+      if (!Number.isFinite(n)) return "0";
+      const pct = n * 100;
+      return String(pct.toPrecision(15)).replace(/(?:\.0+|(\.\d+?)0+)$/, "$1");
+    }
+
+    function toDecimal(pct) {
+      const n = Number(pct || 0);
+      return n / 100;
+    }
+
+    function rangeLabel(ths, idx) {
+      // idx=0: "1～300", idx=1: "～350" 的な見せ方も可能だが
+      // ここは分かりやすく「前の閾値～次の閾値」に統一する
+      const cur = ths[idx];
+      const next = ths[idx + 1];
+
+      if (idx === 0 && next != null) return `${cur}～${next}`;
+      if (next != null) return `${cur}～${next}`;
+      return `${cur}以上`;
+    }
+
+    function renderTable(thresholds, rates) {
+      tblBody.innerHTML = "";
+      thresholds.forEach((t, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="range">${rangeLabel(thresholds, i)}</td>
+          <td>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              data-idx="${i}"
+              value="${toPct(rates[i] ?? 0)}"
+            />
+          </td>
+        `;
+        tblBody.appendChild(tr);
+      });
+    }
+
+    function readInputsToRates(thresholds) {
+      const inputs = tblBody.querySelectorAll("input[data-idx]");
+      const pctArr = Array.from(inputs).map(inp => Number(inp.value));
+      const rates = pctArr.map(p => toDecimal(p));
+
+      // バリデーション
+      if (rates.length !== thresholds.length) {
+        throw new Error(`ratesとthresholdsの長さが不一致です: ${rates.length} vs ${thresholds.length}`);
+      }
+      for (let i = 0; i < thresholds.length; i++) {
+        const r = rates[i];
+        if (!Number.isFinite(r) || r < 0 || r > 1) {
+          throw new Error(`不正な率（%入力が不正）: index=${i}, value=${pctArr[i]}`);
+        }
+      }
+      // thresholds昇順チェック
+      for (let i = 1; i < thresholds.length; i++) {
+        if (!(thresholds[i] > thresholds[i - 1])) {
+          throw new Error(`thresholdsが昇順ではありません: thresholds[${i-1}]=${thresholds[i-1]}, thresholds[${i}]=${thresholds[i]}`);
+        }
+      }
+      return rates;
+    }
+
+    async function loadFromFirestoreOrDefault() {
+      const ref = doc(db, "settings", "grossProfitRateTable");
+      const snap = await getDoc(ref);
+
+      if (!snap.exists()) {
+        log("Firestoreに設定が無いのでデフォルトを表示しています。");
+        return { thresholds: defaultThresholds, rates: defaultRates, source: "default" };
+      }
+
+      const data = snap.data() || {};
+      const thresholds = Array.isArray(data.thresholds) ? data.thresholds.map(Number) : defaultThresholds;
+      const rates = Array.isArray(data.rates) ? data.rates.map(Number) : defaultRates;
+
+      log("Firestoreの設定を読み込みました。");
+      return { thresholds, rates, source: "firestore" };
+    }
+
+    async function saveToFirestore(thresholds, rates) {
+      const ref = doc(db, "settings", "grossProfitRateTable");
+      await setDoc(ref, { thresholds, rates, updatedAt: serverTimestamp() }, { merge: true });
+    }
+
+    // ===== init =====
+    let state = await loadFromFirestoreOrDefault();
+    renderTable(state.thresholds, state.rates);
+
+    document.getElementById("btnSave").addEventListener("click", async () => {
+      try {
+        log("保存中...");
+        const rates = readInputsToRates(state.thresholds);
+        await saveToFirestore(state.thresholds, rates);
+        log("保存しました ✅（計算ページは次回ロード時に反映されます）");
+      } catch (e) {
+        log("保存エラー: " + (e?.message || e));
+      }
+    });
+  </script>
+<!-- ログアウト設定 -->
+<script type="module" src="./js/auth-logout.js"></script>
+<!-- 管理者権限 -->
+<script type="module" src="./js/admin-auth-guard.js"></script>
+</body>
+</html>
